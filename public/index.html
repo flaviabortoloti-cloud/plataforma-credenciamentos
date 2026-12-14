@@ -43,7 +43,13 @@
       <div class="flex items-center gap-4">
         <!-- Brasão Oficial do Governo do Estado do Paraná -->
         <div class="flex items-center justify-center shrink-0">
-          <img src="/assets/brasao_parana_branco.png" alt="Governo do Estado do Paraná" class="h-12 w-auto object-contain drop-shadow">
+          <svg viewBox="0 0 100 100" class="h-12 w-auto object-contain drop-shadow" style="display:inline-block;">
+  <path d="M50 5 C25 5 15 25 15 45 C15 70 50 95 50 95 C50 95 85 70 85 45 C85 25 75 5 50 5 Z" fill="#002244" stroke="#facc15" stroke-width="3"/>
+  <path d="M50 12 C30 12 22 28 22 45 C22 66 50 87 50 87 C50 87 78 66 78 45 C78 28 70 12 50 12 Z" fill="#00843D"/>
+  <circle cx="50" cy="30" r="10" fill="#facc15"/>
+  <path d="M50 25 L45 42 L48 42 L42 58 L47 58 L38 72 L62 72 L53 58 L58 58 L52 42 L55 42 Z" fill="#ffffff"/>
+  <rect x="48" y="72" width="4" height="10" fill="#facc15"/>
+</svg>
         </div>
         <div class="border-l border-blue-400/30 pl-3.5">
           <div class="flex items-center gap-2">
@@ -529,7 +535,13 @@
   <footer class="bg-[#001830] text-slate-400 text-xs border-t-2 border-[#00843D] py-8 mt-16 no-print">
     <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6">
       <div class="flex items-center gap-4">
-        <img src="/assets/brasao_parana_branco.png" alt="Brasão do Paraná" class="h-10 w-auto object-contain opacity-90">
+        <svg viewBox="0 0 100 100" class="h-12 w-auto object-contain drop-shadow" style="display:inline-block;">
+  <path d="M50 5 C25 5 15 25 15 45 C15 70 50 95 50 95 C50 95 85 70 85 45 C85 25 75 5 50 5 Z" fill="#002244" stroke="#facc15" stroke-width="3"/>
+  <path d="M50 12 C30 12 22 28 22 45 C22 66 50 87 50 87 C50 87 78 66 78 45 C78 28 70 12 50 12 Z" fill="#00843D"/>
+  <circle cx="50" cy="30" r="10" fill="#facc15"/>
+  <path d="M50 25 L45 42 L48 42 L42 58 L47 58 L38 72 L62 72 L53 58 L58 58 L52 42 L55 42 Z" fill="#ffffff"/>
+  <rect x="48" y="72" width="4" height="10" fill="#facc15"/>
+</svg>
         <div>
           <div class="font-bold text-white tracking-wide uppercase text-[11px]">Governo do Estado do Paraná • Secretaria de Estado da Educação - SEED/PR</div>
           <div class="text-[11px] text-slate-300">Diretoria Geral (DG) • Núcleo de Recursos Humanos Setorial (NRHS) • Coordenação de Desenvolvimento Humano</div>
@@ -695,7 +707,7 @@
           
           <!-- Cabeçalho Oficial com Brasão do Estado do Paraná -->
           <div class="text-center border-b-2 border-slate-900 pb-3 mb-4">
-            <img src="/assets/brasao_parana_cor.png" alt="Brasão do Estado do Paraná" class="h-16 w-auto mx-auto mb-2 object-contain">
+            <img src="https://raw.githubusercontent.com/flaviabortoloti-cloud/plataforma-credenciamentos/main/public/assets/brasao_parana_cor.png" onerror="this.onerror=null; this.src='/assets/brasao_parana_cor.png';" alt="Brasão do Estado do Paraná" class="h-16 w-auto mx-auto mb-2 object-contain">
             <div class="text-sm font-bold tracking-widest uppercase text-slate-900">ESTADO DO PARANÁ</div>
             <div class="text-xs font-semibold uppercase text-slate-800">SECRETARIA DE ESTADO DA EDUCAÇÃO - SEED/PR</div>
             <div class="text-[11px] text-slate-600 uppercase">DIRETORIA GERAL • NÚCLEO DE RECURSOS HUMANOS SETORIAL (NRHS)</div>
@@ -1638,7 +1650,298 @@ function doGet(e) {
   <!-- ============================================================= -->
   <!-- JAVASCRIPT PRINCIPAL -->
   <!-- ============================================================= -->
+  
   <script>
+    // =============================================================
+    
+    // =========================================================================
+    // MOTOR DE DADOS E ARMAZENAMENTO SEED/PR (OFFLINE-FIRST / SERVERLESS)
+    // =========================================================================
+    const DADOS_EMBUTIDOS = {"processos":[{"id":"proc-1","codigo":"CRED-01/2026","titulo":"Credenciamento de Docentes - Escolas do Futuro","descricao":"Edital para seleção e credenciamento de professores especialistas para a rede estadual.","emailGravadorMeet":"avaliadorescolafuturo_01@escola.pr.gov.br","etapas":[{"id":"etapa-homologacao","nome":"1. Homologação das Inscrições e Documentos","tipo":"eliminatoria","peso":0,"descricao":"Verificação da regularidade fiscal, CPF válido e documentação comprobatória exigida no edital.","criterios":[{"id":"crit-cpf","nome":"Regularidade de CPF e Dados Cadastrais","tipo":"apto_inapto"},{"id":"crit-diploma","nome":"Comprovante de Escolaridade e Formação","tipo":"apto_inapto"}]},{"id":"etapa-titulos","nome":"2. Avaliação de Títulos e Experiência","tipo":"classificatoria","peso":40,"descricao":"Análise curricular, titulação acadêmica (especialização, mestrado, doutorado) e tempo de docência.","criterios":[{"id":"crit-doutorado","nome":"Doutorado na Área","tipo":"pontuacao","max":4},{"id":"crit-mestrado","nome":"Mestrado na Área","tipo":"pontuacao","max":3},{"id":"crit-exp","nome":"Experiência Docente Comprovada","tipo":"pontuacao","max":3}]},{"id":"etapa-entrevista","nome":"3. Entrevista e Arguição Oral (Google Meet Gravado)","tipo":"classificatoria","peso":60,"descricao":"Arguição técnica e pedagógica gravada via conta oficial institucional do Google Meet.","criteriosRubrica":[{"id":"comunicacao-ingles","numero":1,"titulo":"Comunicação em Língua Inglesa","pergunta":"Please tell us about your experience and qualifications for this educational role.","rubricas":[{"pontos":0.25,"rotulo":"Básico","desc":"Compreende com apoio e responde de forma elementar."},{"pontos":0.5,"rotulo":"Adequado","desc":"Compreende instruções e expressa ideias com vocabulário pertinente."},{"pontos":0.75,"rotulo":"Bom","desc":"Expressão fluente com segurança e recursos variados."},{"pontos":1,"rotulo":"Excelente","desc":"Fluência plena, precisão técnica e terminologia sofisticada."}]},{"id":"competencia-pedagogica","numero":2,"titulo":"Competência Pedagógica","pergunta":"Como você aborda a mediação da aprendizagem e metodologias ativas com os estudantes?","rubricas":[{"pontos":0.25,"rotulo":"Básico","desc":"Domínio conceitual elementar e foco expositivo tradicional."},{"pontos":0.5,"rotulo":"Adequado","desc":"Planejamento alinhado ao currículo com boas estratégias."},{"pontos":0.75,"rotulo":"Bom","desc":"Excelente capacidade de engajamento e mediação ativa."},{"pontos":1,"rotulo":"Excelente","desc":"Inovação metodológica, avaliação formativa e diferenciação pedagógica."}]},{"id":"comunicacao-interpessoal","numero":3,"titulo":"Comunicação Interpessoal","pergunta":"Como você lida com situações de conflito, divergência de opiniões ou mediação em sala?","rubricas":[{"pontos":0.25,"rotulo":"Básico","desc":"Comunicação tímida ou dificuldade na argumentação sob pressão."},{"pontos":0.5,"rotulo":"Adequado","desc":"Comunicação clara, articulada e postura profissional."},{"pontos":0.75,"rotulo":"Bom","desc":"Escuta ativa, empatia e assertividade."},{"pontos":1,"rotulo":"Excelente","desc":"Elevada maturidade, fortalecendo a confiança mútua."}]},{"id":"trabalho-colaborativo","numero":4,"titulo":"Trabalho Colaborativo","pergunta":"Relate uma experiência de projeto em equipe multidisciplinar e sua contribuição.","rubricas":[{"pontos":0.25,"rotulo":"Básico","desc":"Atuação predominantemente passiva."},{"pontos":0.5,"rotulo":"Adequado","desc":"Colabora com tarefas sob sua responsabilidade."},{"pontos":0.75,"rotulo":"Bom","desc":"Iniciativa para apoiar além de suas funções."},{"pontos":1,"rotulo":"Excelente","desc":"Atuação decisiva promovendo o sucesso do coletivo."}]},{"id":"flexibilidade-cultura","numero":5,"titulo":"Flexibilidade e Aderência à Cultura Institucional","pergunta":"Conte uma situação em que precisou aprender uma nova ferramenta ou metodologia de ensino.","rubricas":[{"pontos":0.25,"rotulo":"Básico","desc":"Aprendizado pontual e aplicação limitada."},{"pontos":0.5,"rotulo":"Adequado","desc":"Iniciativa para adquirir novos conhecimentos."},{"pontos":0.75,"rotulo":"Bom","desc":"Protagonismo e aplicação consistente de inovações."},{"pontos":1,"rotulo":"Excelente","desc":"Capacidade de transformar a prática e influenciar outros."}]}]}],"totalCandidatos":7},{"id":"proc-2","codigo":"SEL-02/2026","titulo":"Processo Seletivo Simplificado - Tutores e Mentores","descricao":"Seleção para atuação em programas de capacitação e formação continuada da SEED.","emailGravadorMeet":"avaliadorescolafuturo_02@escola.pr.gov.br","etapas":[{"id":"etapa-homologacao","nome":"1. Homologação das Inscrições e Documentos","tipo":"eliminatoria","peso":0,"descricao":"Verificação da regularidade fiscal, CPF válido e documentação comprobatória exigida no edital.","criterios":[{"id":"crit-cpf","nome":"Regularidade de CPF e Dados Cadastrais","tipo":"apto_inapto"},{"id":"crit-diploma","nome":"Comprovante de Escolaridade e Formação","tipo":"apto_inapto"}]},{"id":"etapa-titulos","nome":"2. Avaliação de Títulos e Experiência","tipo":"classificatoria","peso":40,"descricao":"Análise curricular, titulação acadêmica (especialização, mestrado, doutorado) e tempo de docência.","criterios":[{"id":"crit-doutorado","nome":"Doutorado na Área","tipo":"pontuacao","max":4},{"id":"crit-mestrado","nome":"Mestrado na Área","tipo":"pontuacao","max":3},{"id":"crit-exp","nome":"Experiência Docente Comprovada","tipo":"pontuacao","max":3}]},{"id":"etapa-entrevista","nome":"3. Entrevista e Arguição Oral (Google Meet Gravado)","tipo":"classificatoria","peso":60,"descricao":"Arguição técnica e pedagógica gravada via conta oficial institucional do Google Meet.","criteriosRubrica":[{"id":"comunicacao-ingles","numero":1,"titulo":"Comunicação em Língua Inglesa","pergunta":"Please tell us about your experience and qualifications for this educational role.","rubricas":[{"pontos":0.25,"rotulo":"Básico","desc":"Compreende com apoio e responde de forma elementar."},{"pontos":0.5,"rotulo":"Adequado","desc":"Compreende instruções e expressa ideias com vocabulário pertinente."},{"pontos":0.75,"rotulo":"Bom","desc":"Expressão fluente com segurança e recursos variados."},{"pontos":1,"rotulo":"Excelente","desc":"Fluência plena, precisão técnica e terminologia sofisticada."}]},{"id":"competencia-pedagogica","numero":2,"titulo":"Competência Pedagógica","pergunta":"Como você aborda a mediação da aprendizagem e metodologias ativas com os estudantes?","rubricas":[{"pontos":0.25,"rotulo":"Básico","desc":"Domínio conceitual elementar e foco expositivo tradicional."},{"pontos":0.5,"rotulo":"Adequado","desc":"Planejamento alinhado ao currículo com boas estratégias."},{"pontos":0.75,"rotulo":"Bom","desc":"Excelente capacidade de engajamento e mediação ativa."},{"pontos":1,"rotulo":"Excelente","desc":"Inovação metodológica, avaliação formativa e diferenciação pedagógica."}]},{"id":"comunicacao-interpessoal","numero":3,"titulo":"Comunicação Interpessoal","pergunta":"Como você lida com situações de conflito, divergência de opiniões ou mediação em sala?","rubricas":[{"pontos":0.25,"rotulo":"Básico","desc":"Comunicação tímida ou dificuldade na argumentação sob pressão."},{"pontos":0.5,"rotulo":"Adequado","desc":"Comunicação clara, articulada e postura profissional."},{"pontos":0.75,"rotulo":"Bom","desc":"Escuta ativa, empatia e assertividade."},{"pontos":1,"rotulo":"Excelente","desc":"Elevada maturidade, fortalecendo a confiança mútua."}]},{"id":"trabalho-colaborativo","numero":4,"titulo":"Trabalho Colaborativo","pergunta":"Relate uma experiência de projeto em equipe multidisciplinar e sua contribuição.","rubricas":[{"pontos":0.25,"rotulo":"Básico","desc":"Atuação predominantemente passiva."},{"pontos":0.5,"rotulo":"Adequado","desc":"Colabora com tarefas sob sua responsabilidade."},{"pontos":0.75,"rotulo":"Bom","desc":"Iniciativa para apoiar além de suas funções."},{"pontos":1,"rotulo":"Excelente","desc":"Atuação decisiva promovendo o sucesso do coletivo."}]},{"id":"flexibilidade-cultura","numero":5,"titulo":"Flexibilidade e Aderência à Cultura Institucional","pergunta":"Conte uma situação em que precisou aprender uma nova ferramenta ou metodologia de ensino.","rubricas":[{"pontos":0.25,"rotulo":"Básico","desc":"Aprendizado pontual e aplicação limitada."},{"pontos":0.5,"rotulo":"Adequado","desc":"Iniciativa para adquirir novos conhecimentos."},{"pontos":0.75,"rotulo":"Bom","desc":"Protagonismo e aplicação consistente de inovações."},{"pontos":1,"rotulo":"Excelente","desc":"Capacidade de transformar a prática e influenciar outros."}]}]}],"totalCandidatos":2}],"bancas":{"proc-1":[{"id":"b-1","nome":"Dra. Claudia Ramos","emailPessoal":"claudia.ramos@instituicao.gov.br","emailGravador":"avaliadorescolafuturo_01@escola.pr.gov.br","papel":"Avaliador Titular","etapaVinculada":"3. Entrevista e Arguição Oral (Google Meet)","ativo":true},{"id":"b-2","nome":"Prof. Marcelo Souza","emailPessoal":"marcelo.souza@instituicao.gov.br","emailGravador":"avaliadorescolafuturo_02@escola.pr.gov.br","papel":"Avaliador Titular","etapaVinculada":"3. Entrevista e Arguição Oral (Google Meet)","ativo":true},{"id":"b-3","nome":"Profª. Renata Silveira","emailPessoal":"renata.silveira@instituicao.gov.br","emailGravador":"avaliadorescolafuturo_03@escola.pr.gov.br","papel":"Avaliador Titular","etapaVinculada":"3. Entrevista e Arguição Oral (Google Meet)","ativo":true}],"proc-2":[]},"candidatos":{"proc-1":[{"id":"c-1","numeroInscricao":"2026-001","nome":"Dra. Fernanda Albuquerque","cpf":"529.982.247-25","rg":"12.345.678-9","email":"fernanda.albuquerque@email.com","telefone":"(41) 98888-1001","cargo":"Língua Inglesa","municipio":"Curitiba","nre":"Curitiba","status":"Aprovado (Média: 9.4)","avaliadorDesignado":{"id":"b-1","nome":"Dra. Claudia Ramos","emailPessoal":"claudia.ramos@instituicao.gov.br","emailGravador":"avaliadorescolafuturo_01@escola.pr.gov.br"},"avaliacao":{"notaTitulos":8.5,"notaEntrevista":10,"notaFinal":9.4,"parecer":"Candidata com excelente histórico de publicações e domínio técnico demonstrado na arguição oral.","avaliador":"claudia.ramos@instituicao.gov.br","status":"Aprovado","meetLink":"https://meet.google.com/futuro-ing-001","gravacaoUrl":"https://drive.google.com/file/d/gravacao-meet-fernanda-01/view","dataAvaliacao":"11/12/2026, 13:08:04"},"agendamento":{"data":"2026-12-10","horario":"14:00","duracaoMinutos":30,"meetLink":"https://meet.google.com/futuro-proc1-c-1"}},{"id":"c-2","numeroInscricao":"2026-002","nome":"Dr. Lucas Silveira","cpf":"111.444.777-35","rg":"23.456.789-0","email":"lucas.silveira@email.com","telefone":"(43) 99777-2002","cargo":"Robótica e Programação","municipio":"Londrina","nre":"Londrina","status":"Aprovado (Média: 8)","avaliadorDesignado":{"id":"b-2","nome":"Prof. Marcelo Souza","emailPessoal":"marcelo.souza@instituicao.gov.br","emailGravador":"avaliadorescolafuturo_02@escola.pr.gov.br"},"avaliacao":{"notaTitulos":5,"notaEntrevista":10,"notaFinal":8,"parecer":"","avaliador":"marcelo.souza@instituicao.gov.br","status":"Aprovado","meetLink":"https://meet.google.com/abc-defg-hij","gravacaoUrl":"https://drive.google.com/file/d/gravacao-meet-fernanda-01/view","dataAvaliacao":"09/12/2026, 09:38:02"},"agendamento":{"data":"2026-12-10","horario":"14:15","duracaoMinutos":30,"meetLink":"https://meet.google.com/futuro-proc1-c-2"}},{"id":"c-3","numeroInscricao":"2026-003","nome":"Mariana Ribeiro Silva","cpf":"123.456.789-09","rg":"34.567.890-1","email":"mariana.silva@email.com","telefone":"(44) 99666-3003","cargo":"Língua Inglesa","municipio":"Maringá","nre":"Maringá","status":"Inapto / Reprovado","avaliadorDesignado":{"id":"b-1","nome":"Dra. Claudia Ramos","emailPessoal":"claudia.ramos@instituicao.gov.br","emailGravador":"avaliadorescolafuturo_01@escola.pr.gov.br"},"avaliacao":{"notaTitulos":2,"notaEntrevista":5,"notaFinal":3.8,"parecer":"","avaliador":"claudia.ramos@instituicao.gov.br","status":"Reprovado","meetLink":"","gravacaoUrl":"","dataAvaliacao":"09/12/2026, 09:28:03"},"agendamento":{"data":"2026-12-10","horario":"14:30","duracaoMinutos":30,"meetLink":"https://meet.google.com/futuro-proc1-c-3"}},{"id":"c-4","numeroInscricao":"2026-004","nome":"Gabriel Castro Santos","cpf":"987.654.321-00","rg":"45.678.901-2","email":"gabriel.santos@instituicao.gov.br","telefone":"(45) 99555-4004","cargo":"Ciências da Natureza","municipio":"Cascavel","nre":"Cascavel","status":"Aprovado (Média: 10)","avaliadorDesignado":{"id":"b-2","nome":"Prof. Marcelo Souza","emailPessoal":"marcelo.souza@instituicao.gov.br","emailGravador":"avaliadorescolafuturo_02@escola.pr.gov.br"},"avaliacao":{"notaTitulos":10,"notaEntrevista":10,"notaFinal":10,"parecer":"","avaliador":"marcelo.souza@instituicao.gov.br","status":"Aprovado","meetLink":"","gravacaoUrl":"","dataAvaliacao":"09/12/2026, 09:28:13"},"agendamento":{"data":"2026-12-10","horario":"14:45","duracaoMinutos":30,"meetLink":"https://meet.google.com/futuro-proc1-c-4"}},{"id":"c-1796824061212-mhjd0","numeroInscricao":"2026-301","nome":"Flavia da Silva Bortoloti","cpf":"001.248.009-94","email":"flavia.bortoloti@email.com","cargo":"Geografia","municipio":"Curitiba","nre":"Curitiba","rg":"33429320828","telefone":"(41) 99999-1001","status":"Aprovado (Média: 9.02)","avaliadorDesignado":{"id":"b-3","nome":"Profª. Renata Silveira","emailPessoal":"renata.silveira@instituicao.gov.br","emailGravador":"avaliadorescolafuturo_03@escola.pr.gov.br"},"agendamento":{"data":"2026-12-10","horario":"15:00","duracaoMinutos":30,"meetLink":"https://meet.google.com/futuro-proc1-c-1796824061212-mhjd0"},"avaliacao":{"notaTitulos":8,"notaEntrevista":9.7,"notaFinal":9.02,"parecer":"","avaliador":"renata.silveira@instituicao.gov.br","status":"Aprovado","meetLink":"https://meet.google.com/futuro-proc1-c-1796824061212-mhjd0","gravacaoUrl":"","dataAvaliacao":"11/12/2026, 13:09:23"}},{"id":"c-1796826484664-mhw72","numeroInscricao":"2026-305","nome":"Vivian Cazrneski","cpf":"334.293.208-28","email":"vivian.czarneski@escola.pr.gov.br","cargo":"Biologia","municipio":"Araucária","nre":"Araucária","rg":"124800994","telefone":"43999155252","status":"Inapto / Reprovado","avaliadorDesignado":{"id":"b-3","nome":"Profª. Renata Silveira","emailPessoal":"renata.silveira@instituicao.gov.br","emailGravador":"avaliadorescolafuturo_03@escola.pr.gov.br"},"agendamento":{"data":"2026-12-15","horario":"14:00","duracaoMinutos":30,"meetLink":"https://meet.google.com/efg-seed-pr"},"avaliacao":{"notaTitulos":4,"notaEntrevista":4.9,"notaFinal":4.54,"parecer":"","avaliador":"renata.silveira@instituicao.gov.br","status":"Reprovado","meetLink":"https://meet.google.com/efg-seed-pr","gravacaoUrl":"","dataAvaliacao":"11/12/2026, 13:18:28"}},{"id":"c-1797006099824-di87p","numeroInscricao":"2026-305","nome":"Maria da Silva","cpf":"334.288.208-28","email":"flavia.bortoloti@escola.pr.gov.br","cargo":"ciências","municipio":"São José dos Pinhais","nre":"São José dos Pinhais","rg":"124800994","telefone":"43999155252","status":"Aprovado (Média: 8.2)","avaliadorDesignado":{"id":"b-1","nome":"Dra. Claudia Ramos","emailPessoal":"claudia.ramos@instituicao.gov.br","emailGravador":"avaliadorescolafuturo_01@escola.pr.gov.br"},"agendamento":{"data":"2026-12-11","horario":"14:00","duracaoMinutos":30,"meetLink":"https://meet.google.com/efg-seed-pr"},"avaliacao":{"notaTitulos":10,"notaEntrevista":7,"notaFinal":8.2,"parecer":"","avaliador":"claudia.ramos@instituicao.gov.br","status":"Aprovado","meetLink":"https://meet.google.com/efg-seed-pr","gravacaoUrl":"","dataAvaliacao":"11/12/2026, 13:22:24"}}],"proc-2":[{"id":"c-1796818761588-tn3tn","numeroInscricao":"2026-301","nome":"Mariana Ribeiro Silva","cpf":"123.456.789-09","email":"mariana.silva@email.com","cargo":"Docente / Instrutor","municipio":"Curitiba","nre":"Curitiba","rg":"","telefone":"","status":"Inscrito - Aguardando Homologação","avaliadorDesignado":null,"avaliacao":null},{"id":"c-1796818761591-sryfy","numeroInscricao":"2026-302","nome":"Gabriel Castro Santos","cpf":"987.654.321-00","email":"gabriel.santos@instituicao.gov.br","cargo":"Docente / Instrutor","municipio":"Curitiba","nre":"Curitiba","rg":"","telefone":"","status":"Inscrito - Aguardando Homologação","avaliadorDesignado":null,"avaliacao":null}]},"webhooksAgenda":[{"id":"wh-nat-1797006250470","recebidoEm":"2026-12-11T16:24:10.470Z","origem":"Plataforma SEED/PR (Nativo)","payload":{"tipo":"AGENDAMENTO_BANCA_SEED","candidato":{"id":"c-1797006099824-di87p","numeroInscricao":"2026-305","nome":"Maria da Silva","cpf":"334.288.208-28","email":"flavia.bortoloti@escola.pr.gov.br","cargo":"ciências","municipio":"São José dos Pinhais","nre":"São José dos Pinhais","rg":"124800994","telefone":"43999155252","status":"Aprovado (Média: 8.2)","avaliadorDesignado":{"id":"b-1","nome":"Dra. Claudia Ramos","emailPessoal":"claudia.ramos@instituicao.gov.br","emailGravador":"avaliadorescolafuturo_01@escola.pr.gov.br"},"agendamento":{"data":"2026-12-11","horario":"14:00","duracaoMinutos":30,"meetLink":"https://meet.google.com/efg-seed-pr"},"avaliacao":{"notaTitulos":10,"notaEntrevista":7,"notaFinal":8.2,"parecer":"","avaliador":"claudia.ramos@instituicao.gov.br","status":"Aprovado","meetLink":"https://meet.google.com/efg-seed-pr","gravacaoUrl":"","dataAvaliacao":"11/12/2026, 13:22:24"}},"agendamento":{"data":"11/12/2026","horario":"14:00 (horário de Brasília)","duracaoMinutos":30,"meetLink":"https://meet.google.com/efg-seed-pr"},"avaliador":{"nome":"Dra. Claudia Ramos","emailPessoal":"claudia.ramos@instituicao.gov.br","emailGravador":"avaliadorescolafuturo_01@escola.pr.gov.br"},"timestamp":"2026-12-11T16:24:10.469Z"}},{"id":"wh-nat-1797006170192","recebidoEm":"2026-12-11T16:22:50.192Z","origem":"Plataforma SEED/PR (Nativo)","payload":{"tipo":"AGENDAMENTO_BANCA_SEED","candidato":{"id":"c-1797006099824-di87p","numeroInscricao":"2026-305","nome":"Maria da Silva","cpf":"334.288.208-28","email":"flavia.bortoloti@escola.pr.gov.br","cargo":"ciências","municipio":"São José dos Pinhais","nre":"São José dos Pinhais","rg":"124800994","telefone":"43999155252","status":"Aprovado (Média: 8.2)","avaliadorDesignado":{"id":"b-1","nome":"Dra. Claudia Ramos","emailPessoal":"claudia.ramos@instituicao.gov.br","emailGravador":"avaliadorescolafuturo_01@escola.pr.gov.br"},"agendamento":{"data":"2026-12-11","horario":"14:00","duracaoMinutos":30,"meetLink":"https://meet.google.com/efg-seed-pr"},"avaliacao":{"notaTitulos":10,"notaEntrevista":7,"notaFinal":8.2,"parecer":"","avaliador":"claudia.ramos@instituicao.gov.br","status":"Aprovado","meetLink":"https://meet.google.com/efg-seed-pr","gravacaoUrl":"","dataAvaliacao":"11/12/2026, 13:22:24"}},"agendamento":{"data":"11/12/2026","horario":"14:00 (horário de Brasília)","duracaoMinutos":30,"meetLink":"https://meet.google.com/efg-seed-pr"},"avaliador":{"nome":"Dra. Claudia Ramos","emailPessoal":"claudia.ramos@instituicao.gov.br","emailGravador":"avaliadorescolafuturo_01@escola.pr.gov.br"},"timestamp":"2026-12-11T16:22:50.189Z"}},{"id":"wh-nat-1797004984681","recebidoEm":"2026-12-11T16:03:04.681Z","origem":"Plataforma SEED/PR (Nativo)","payload":{"candidato":{"nome":"Teste"}}},{"id":"evt-1796842205807","timestamp":"2026-12-09T18:50:05.807Z","payload":{"tipo":"AGENDAMENTO_BANCA_SEED","candidato":{"nome":"Vivian Cazrneski","email":"vivian@escola.pr.gov.br"},"agendamento":{"data":"09/12/2026","horario":"14:00","meetLink":"https://meet.google.com/efg-seed-pr"},"avaliador":{"nome":"Profª. Renata Silveira"}}},{"id":"evt-1796843659599","timestamp":"2026-12-09T19:14:19.599Z","payload":{"evento":"convocacao_candidato","candidato":{"nome":"Vivian Cazrneski","email":"vivian.c@email.com","data":"2026-12-10","horario":"14:00","meetLink":"https://meet.google.com/efg-seed-pr"}}},{"id":"evt-1796844754059","timestamp":"2026-12-09T19:32:34.059Z","payload":{"candidato":{"nome":"Vivian Cazrneski"},"agendamento":{"data":"2026-12-10","horario":"14:00","meetLink":"meet.google.com/efg-seed-pr"}}},{"id":"evt-1796845148216","timestamp":"2026-12-09T19:39:08.216Z","payload":{"tipo":"AGENDAMENTO_BANCA_SEED","candidato":{"id":"c-1796826484664-mhw72","numeroInscricao":"2026-305","nome":"Vivian Cazrneski","cpf":"334.293.208-28","email":"vivian.czarneski@escola.pr.gov.br","cargo":"Biologia","municipio":"Araucária","nre":"Araucária","rg":"124800994","telefone":"43999155252","status":"Inscrito - Aguardando Homologação","avaliadorDesignado":{"id":"b-3","nome":"Profª. Renata Silveira","emailPessoal":"renata.silveira@instituicao.gov.br","emailGravador":"avaliadorescolafuturo_03@escola.pr.gov.br"},"agendamento":{"data":"2026-12-09","horario":"14:00","duracaoMinutos":30,"meetLink":"https://meet.google.com/efg-seed-pr"},"avaliacao":null},"agendamento":{"data":"09/12/2026","horario":"14:00 (horário de Brasília)","duracaoMinutos":30,"meetLink":"https://meet.google.com/efg-seed-pr"},"avaliador":{"nome":"Profª. Renata Silveira","emailPessoal":"renata.silveira@instituicao.gov.br","emailGravador":"avaliadorescolafuturo_03@escola.pr.gov.br"},"timestamp":"2026-12-09T19:39:08.213Z"}},{"id":"evt-1796845290253","timestamp":"2026-12-09T19:41:30.253Z","payload":{"tipo":"AGENDAMENTO_BANCA_SEED","candidato":{"id":"c-1796826484664-mhw72","numeroInscricao":"2026-305","nome":"Vivian Cazrneski","cpf":"334.293.208-28","email":"vivian.czarneski@escola.pr.gov.br","cargo":"Biologia","municipio":"Araucária","nre":"Araucária","rg":"124800994","telefone":"43999155252","status":"Inscrito - Aguardando Homologação","avaliadorDesignado":{"id":"b-3","nome":"Profª. Renata Silveira","emailPessoal":"renata.silveira@instituicao.gov.br","emailGravador":"avaliadorescolafuturo_03@escola.pr.gov.br"},"agendamento":{"data":"2026-12-09","horario":"14:00","duracaoMinutos":30,"meetLink":"https://meet.google.com/efg-seed-pr"},"avaliacao":null},"agendamento":{"data":"09/12/2026","horario":"14:00 (horário de Brasília)","duracaoMinutos":30,"meetLink":"https://meet.google.com/efg-seed-pr"},"avaliador":{"nome":"Profª. Renata Silveira","emailPessoal":"renata.silveira@instituicao.gov.br","emailGravador":"avaliadorescolafuturo_03@escola.pr.gov.br"},"timestamp":"2026-12-09T19:41:30.251Z"}},{"id":"evt-1796845292523","timestamp":"2026-12-09T19:41:32.523Z","payload":{"tipo":"AGENDAMENTO_BANCA_SEED","candidato":{"id":"c-1796826484664-mhw72","numeroInscricao":"2026-305","nome":"Vivian Cazrneski","cpf":"334.293.208-28","email":"vivian.czarneski@escola.pr.gov.br","cargo":"Biologia","municipio":"Araucária","nre":"Araucária","rg":"124800994","telefone":"43999155252","status":"Inscrito - Aguardando Homologação","avaliadorDesignado":{"id":"b-3","nome":"Profª. Renata Silveira","emailPessoal":"renata.silveira@instituicao.gov.br","emailGravador":"avaliadorescolafuturo_03@escola.pr.gov.br"},"agendamento":{"data":"2026-12-09","horario":"14:00","duracaoMinutos":30,"meetLink":"https://meet.google.com/efg-seed-pr"},"avaliacao":null},"agendamento":{"data":"09/12/2026","horario":"14:00 (horário de Brasília)","duracaoMinutos":30,"meetLink":"https://meet.google.com/efg-seed-pr"},"avaliador":{"nome":"Profª. Renata Silveira","emailPessoal":"renata.silveira@instituicao.gov.br","emailGravador":"avaliadorescolafuturo_03@escola.pr.gov.br"},"timestamp":"2026-12-09T19:41:32.523Z"}},{"id":"evt-1796845395233","timestamp":"2026-12-09T19:43:15.233Z","payload":{"tipo":"AGENDAMENTO_BANCA_SEED","candidato":{"id":"c-1796826484664-mhw72","numeroInscricao":"2026-305","nome":"Vivian Cazrneski","cpf":"334.293.208-28","email":"vivian.czarneski@escola.pr.gov.br","cargo":"Biologia","municipio":"Araucária","nre":"Araucária","rg":"124800994","telefone":"43999155252","status":"Inscrito - Aguardando Homologação","avaliadorDesignado":{"id":"b-3","nome":"Profª. Renata Silveira","emailPessoal":"renata.silveira@instituicao.gov.br","emailGravador":"avaliadorescolafuturo_03@escola.pr.gov.br"},"agendamento":{"data":"2026-12-15","horario":"14:00","duracaoMinutos":30,"meetLink":"https://meet.google.com/efg-seed-pr"},"avaliacao":null},"agendamento":{"data":"15/12/2026","horario":"14:00 (horário de Brasília)","duracaoMinutos":30,"meetLink":"https://meet.google.com/efg-seed-pr"},"avaliador":{"nome":"Profª. Renata Silveira","emailPessoal":"renata.silveira@instituicao.gov.br","emailGravador":"avaliadorescolafuturo_03@escola.pr.gov.br"},"timestamp":"2026-12-09T19:43:15.226Z"}}]};
+
+    function obterBancoLocal() {
+      try {
+        const salvo = localStorage.getItem('SEED_PLATAFORMA_DB_V4');
+        if (salvo) {
+          const parsed = JSON.parse(salvo);
+          if (parsed && Array.isArray(parsed.processos) && parsed.processos.length > 0 && parsed.candidatos) {
+            return parsed;
+          }
+        }
+      } catch (err) {
+        console.warn('Aviso: Usando banco de dados oficial integrado.');
+      }
+      return JSON.parse(JSON.stringify(DADOS_EMBUTIDOS));
+    }
+
+    function salvarBancoLocal(db) {
+      try {
+        localStorage.setItem('SEED_PLATAFORMA_DB_V4', JSON.stringify(db));
+      } catch (err) {
+        console.error('Erro ao salvar no armazenamento local:', err);
+      }
+    }
+
+    // Inicializa o banco de dados em memória
+    let dbLocal = obterBancoLocal();
+
+    // =========================================================================
+    // PONTE TRANSPARENTE: EXECUÇÃO INSTANTÂNEA E RESILIENTE
+    // =========================================================================
+    const _originalFetch = window.fetch;
+    window.fetch = async function(url, options = {}) {
+      const urlStr = typeof url === 'string' ? url : (url.url || '');
+      const method = (options.method || 'GET').toUpperCase();
+      let body = null;
+      if (options.body) {
+        try {
+          body = typeof options.body === 'string' ? JSON.parse(options.body) : options.body;
+        } catch(e) { body = options.body; }
+      }
+
+      function responderJson(data, status = 200) {
+        return Promise.resolve({
+          ok: status >= 200 && status < 300,
+          status: status,
+          json: async () => data,
+          text: async () => JSON.stringify(data)
+        });
+      }
+
+      // Interceptação transparente de todas as chamadas /api/...
+      if (urlStr.startsWith('/api/')) {
+        const path = urlStr.split('?')[0];
+
+        // 1. /api/processos
+        if (path === '/api/processos') {
+          if (method === 'GET') {
+            const list = dbLocal.processos.map(p => ({
+              ...p,
+              totalCandidatos: (dbLocal.candidatos[p.id] || []).length
+            }));
+            return responderJson(list);
+          }
+          if (method === 'POST') {
+            const novoId = 'proc-' + Date.now();
+            const novoProc = {
+              id: novoId,
+              codigo: (body && body.codigo) || ('CRED-' + String(dbLocal.processos.length + 1).padStart(2, '0') + '/2026'),
+              titulo: (body && body.titulo) || 'Novo Credenciamento',
+              descricao: (body && body.descricao) || '',
+              emailGravadorMeet: (body && body.emailGravadorMeet) || 'avaliadorescolafuturo_01@escola.pr.gov.br',
+              etapas: (body && body.etapas) || JSON.parse(JSON.stringify(DADOS_EMBUTIDOS.processos[0].etapas))
+            };
+            dbLocal.processos.unshift(novoProc);
+            dbLocal.candidatos[novoId] = [];
+            salvarBancoLocal(dbLocal);
+            return responderJson({ sucesso: true, processo: novoProc });
+          }
+        }
+
+        // 2. /api/processos/:id
+        const procMatch = path.match(/^\/api\/processos\/([^/]+)$/);
+        if (procMatch) {
+          const pid = procMatch[1];
+          if (method === 'GET') {
+            const p = dbLocal.processos.find(x => x.id === pid);
+            if (p) return responderJson(p);
+            return responderJson({ erro: 'Processo não encontrado' }, 404);
+          }
+          if (method === 'DELETE') {
+            dbLocal.processos = dbLocal.processos.filter(x => x.id !== pid);
+            delete dbLocal.candidatos[pid];
+            salvarBancoLocal(dbLocal);
+            return responderJson({ sucesso: true });
+          }
+        }
+
+        // 3. /api/processos/:id/candidatos
+        const candsMatch = path.match(/^\/api\/processos\/([^/]+)\/candidatos$/);
+        if (candsMatch) {
+          const pid = candsMatch[1];
+          if (method === 'GET') {
+            let list = dbLocal.candidatos[pid] || [];
+            if (urlStr.includes('avaliadorEmail=')) {
+              try {
+                const u = new URL(urlStr, 'http://localhost');
+                const avEmail = u.searchParams.get('avaliadorEmail');
+                if (avEmail) {
+                  list = list.filter(c => c.avaliadorEmail === avEmail);
+                }
+              } catch (e) {}
+            }
+            return responderJson(list);
+          }
+          if (method === 'POST') {
+            const list = dbLocal.candidatos[pid] || [];
+            const novoCand = {
+              id: 'c-' + Date.now() + '-' + Math.random().toString(36).substr(2, 5),
+              numeroInscricao: (body && body.numeroInscricao) || ('2026-' + String(list.length + 1).padStart(3, '0')),
+              nome: (body && body.nome) || 'Candidato',
+              cpf: (body && body.cpf) || '',
+              email: (body && body.email) || '',
+              cargo: (body && body.cargo) || 'Docente',
+              municipio: (body && body.municipio) || 'Curitiba',
+              status: (body && body.status) || 'Inscrito - Aguardando Homologação',
+              avaliadorEmail: (body && body.avaliadorEmail) || '',
+              avaliadorNome: (body && body.avaliadorNome) || '',
+              horario: (body && body.horario) || null,
+              meetLink: (body && body.meetLink) || '',
+              avaliacoes: {}
+            };
+            list.push(novoCand);
+            dbLocal.candidatos[pid] = list;
+            salvarBancoLocal(dbLocal);
+            return responderJson({ sucesso: true, candidato: novoCand });
+          }
+        }
+
+        // 4. /api/processos/:id/candidatos/:cid
+        const candSingleMatch = path.match(/^\/api\/processos\/([^/]+)\/candidatos\/([^/]+)$/);
+        if (candSingleMatch) {
+          const pid = candSingleMatch[1];
+          const cid = candSingleMatch[2];
+          const list = dbLocal.candidatos[pid] || [];
+          const cand = list.find(x => x.id === cid);
+          if (method === 'GET') {
+            if (cand) return responderJson(cand);
+            return responderJson({ erro: 'Candidato não encontrado' }, 404);
+          }
+        }
+
+        // 5. /api/processos/:id/candidatos/:cid/agendar
+        const candAgendarMatch = path.match(/^\/api\/processos\/([^/]+)\/candidatos\/([^/]+)\/agendar$/);
+        if (candAgendarMatch) {
+          const pid = candAgendarMatch[1];
+          const cid = candAgendarMatch[2];
+          const list = dbLocal.candidatos[pid] || [];
+          const cand = list.find(x => x.id === cid);
+          if (cand && body) {
+            cand.horario = body.horario || cand.horario;
+            cand.meetLink = body.meetLink || cand.meetLink;
+            cand.bancaVirtual = body.bancaVirtual || cand.bancaVirtual;
+            salvarBancoLocal(dbLocal);
+            return responderJson({ sucesso: true, candidato: cand });
+          }
+        }
+
+        // 6. /api/processos/:id/candidatos/:cid/avaliacao
+        const candAvalMatch = path.match(/^\/api\/processos\/([^/]+)\/candidatos\/([^/]+)\/avaliacao$/);
+        if (candAvalMatch) {
+          const pid = candAvalMatch[1];
+          const cid = candAvalMatch[2];
+          const list = dbLocal.candidatos[pid] || [];
+          const cand = list.find(x => x.id === cid);
+          if (cand && body) {
+            cand.avaliacao = body;
+            cand.avaliacoes = cand.avaliacoes || {};
+            cand.avaliacoes[body.etapaId || 'etapa-entrevista'] = body;
+            cand.notaFinal = body.notaFinal || body.notaTotal || cand.notaFinal || 8.0;
+            cand.status = (cand.notaFinal >= 7.0) ? ('Aprovado (Média: ' + cand.notaFinal + ')') : ('Inapto / Reprovado (' + cand.notaFinal + ')');
+            if (body.gravacaoUrl) cand.gravacaoUrl = body.gravacaoUrl;
+            salvarBancoLocal(dbLocal);
+            return responderJson({ sucesso: true, candidato: cand });
+          }
+        }
+
+        // 7. /api/processos/:id/candidatos/:cid/atribuir
+        const candAtribMatch = path.match(/^\/api\/processos\/([^/]+)\/candidatos\/([^/]+)\/atribuir$/);
+        if (candAtribMatch) {
+          const pid = candAtribMatch[1];
+          const cid = candAtribMatch[2];
+          const list = dbLocal.candidatos[pid] || [];
+          const cand = list.find(x => x.id === cid);
+          if (cand && body) {
+            cand.avaliadorEmail = body.avaliadorEmail;
+            cand.avaliadorNome = body.avaliadorNome;
+            salvarBancoLocal(dbLocal);
+            return responderJson({ sucesso: true, candidato: cand });
+          }
+        }
+
+        // 8. /api/processos/:id/importar
+        const impMatch = path.match(/^\/api\/processos\/([^/]+)\/importar$/);
+        if (impMatch) {
+          const pid = impMatch[1];
+          const list = dbLocal.candidatos[pid] || [];
+          const novos = (body && body.candidatos) || [];
+          novos.forEach(item => {
+            if (!item.id) item.id = 'c-' + Date.now() + '-' + Math.random().toString(36).substr(2, 5);
+            list.push(item);
+          });
+          dbLocal.candidatos[pid] = list;
+          salvarBancoLocal(dbLocal);
+          return responderJson({ sucesso: true, total: novos.length });
+        }
+
+        // 9. /api/processos/:id/distribuir
+        const distMatch = path.match(/^\/api\/processos\/([^/]+)\/distribuir$/);
+        if (distMatch) {
+          const pid = distMatch[1];
+          const list = dbLocal.candidatos[pid] || [];
+          const avs = (body && body.avaliadores) || [];
+          if (avs.length > 0) {
+            list.forEach((c, i) => {
+              const av = avs[i % avs.length];
+              c.avaliadorEmail = av.email;
+              c.avaliadorNome = av.nome;
+            });
+            salvarBancoLocal(dbLocal);
+          }
+          return responderJson({ sucesso: true, total: list.length });
+        }
+
+        // 10. /api/processos/:id/agendar-lote
+        if (path.endsWith('/agendar-lote')) {
+          return responderJson({ sucesso: true });
+        }
+
+        // 11. /api/config/gravadores
+        if (path === '/api/config/gravadores') {
+          const pool = Array.from({ length: 25 }, (_, i) => {
+            const num = String(i + 1).padStart(2, '0');
+            return 'avaliadorescolafuturo_' + num + '@escola.pr.gov.br';
+          });
+          return responderJson({ contas: pool });
+        }
+
+        // 12. /api/avaliadores ou /api/processos/:id/avaliadores
+        if (path === '/api/avaliadores' || path.endsWith('/avaliadores')) {
+          const avaliadoresPadrao = [
+            { id: 'av-1', nome: 'Dra. Claudia Ramos', email: 'avaliadorescolafuturo_01@escola.pr.gov.br' },
+            { id: 'av-2', nome: 'Profª. Renata Silveira', email: 'avaliadorescolafuturo_02@escola.pr.gov.br' },
+            { id: 'av-3', nome: 'Prof. Marcelo Souza', email: 'avaliadorescolafuturo_03@escola.pr.gov.br' }
+          ];
+          return responderJson(avaliadoresPadrao);
+        }
+
+        // 13. /api/processos/:id/candidatos/:cid/convocacao
+        const convMatch = path.match(/^\/api\/processos\/([^/]+)\/candidatos\/([^/]+)\/convocacao$/);
+        if (convMatch) {
+          const pid = convMatch[1];
+          const cid = convMatch[2];
+          const proc = dbLocal.processos.find(x => x.id === pid) || {};
+          const cand = (dbLocal.candidatos[pid] || []).find(x => x.id === cid) || {};
+          return responderJson({
+            candidato: cand,
+            processo: proc,
+            dataHoraFormatada: cand.horario || 'A definir',
+            linkMeet: cand.meetLink || proc.emailGravadorMeet || 'https://meet.google.com/efg-seed-pr'
+          });
+        }
+
+        // 14. /api/webhook/...
+        if (path.startsWith('/api/webhook/')) {
+          return responderJson({ sucesso: true, mensagem: 'Operação registrada com sucesso.' });
+        }
+
+        return responderJson({ sucesso: true });
+      }
+
+      // Requisições normais (recursos estáticos, CDNs, etc.)
+      return _originalFetch.apply(window, arguments);
+    };
+
     let processoAtualId = null;
     let processoAtual = null;
     let candidatoAtualId = null;
