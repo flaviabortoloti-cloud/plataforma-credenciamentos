@@ -350,9 +350,23 @@ const server = http.createServer(async (req, res) => {
   }
   const pathname = url.pathname;
 
+  // Servir index.html principal (prioriza ./index.html na raiz caso enviado direto no GitHub, ou ./public/index.html)
+  if (pathname === '/' || pathname === '/index.html') {
+    const rootIndex = path.join(__dirname, 'index.html');
+    const pubIndex = path.join(__dirname, 'public', 'index.html');
+    const chosenIndex = fs.existsSync(rootIndex) ? rootIndex : pubIndex;
+    if (fs.existsSync(chosenIndex) && fs.statSync(chosenIndex).isFile()) {
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-store, no-cache, must-revalidate'
+      });
+      return fs.createReadStream(chosenIndex).pipe(res);
+    }
+  }
+
   // Servir Arquivos Estáticos da pasta public
   const publicDir = path.join(__dirname, 'public');
-  let filePath = path.join(publicDir, pathname === '/' ? 'index.html' : pathname);
+  let filePath = path.join(publicDir, pathname);
 
   // Previne Directory Traversal
   if (!filePath.startsWith(publicDir)) {
@@ -442,10 +456,14 @@ const server = http.createServer(async (req, res) => {
     return res.end(JSON.stringify(db, null, 2));
   }
 
-  // API: Listar Processos
+  // API: Listar Processos (com contagem real atualizada de candidatos)
   if (pathname === '/api/processos' && req.method === 'GET') {
+    const lista = (db.processos || []).map(p => ({
+      ...p,
+      totalCandidatos: (db.candidatos && db.candidatos[p.id] ? db.candidatos[p.id].length : 0)
+    }));
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    return res.end(JSON.stringify(db.processos));
+    return res.end(JSON.stringify(lista));
   }
 
   // API: Criar Novo Processo
@@ -468,7 +486,7 @@ const server = http.createServer(async (req, res) => {
     return res.end(JSON.stringify(novo));
   }
 
-  // API: Detalhe do Processo
+  // API: Detalhe ou Exclusão do Processo
   const matchDetalhe = pathname.match(/^\/api\/processos\/([^\/]+)$/);
   if (matchDetalhe && req.method === 'GET') {
     const procId = matchDetalhe[1];
@@ -479,6 +497,15 @@ const server = http.createServer(async (req, res) => {
     }
     res.writeHead(200, { 'Content-Type': 'application/json' });
     return res.end(JSON.stringify(proc));
+  }
+  if (matchDetalhe && req.method === 'DELETE') {
+    const procId = matchDetalhe[1];
+    db.processos = db.processos.filter(p => p.id !== procId);
+    if (db.candidatos) delete db.candidatos[procId];
+    if (db.bancas) delete db.bancas[procId];
+    salvarBanco(db);
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ sucesso: true }));
   }
 
   // API: Adicionar Nova Etapa Customizada ao Processo
@@ -1006,30 +1033,36 @@ _Comissão Especial de Credenciamento_`;
     itensParaProcessar.forEach(item => {
       const numLinha = item.linha;
 
-      if (!item.nome || !item.cpf || !item.email) {
+      // Nome é o único dado estritamente indispensável
+      if (!item.nome || String(item.nome).trim().length === 0) {
         inconsistencias.push({
           linha: numLinha,
-          motivo: 'Campos obrigatórios ausentes (Nome, CPF ou E-mail)',
-          raw: item.raw || `${item.inscricao};${item.nome};${item.cpf};${item.email}`
+          motivo: 'Nome do candidato ausente na linha',
+          raw: item.raw || `${item.inscricao};${item.nome};${item.cpf}`
         });
         return;
       }
 
-      const cpfLimpo = String(item.cpf).replace(/\D/g, '');
+      // Tratamento e completude de zeros do CPF (caso Excel tenha exportado como número)
+      let cpfLimpo = String(item.cpf || '').replace(/\D/g, '');
+      if (cpfLimpo.length > 0 && cpfLimpo.length < 11) {
+        cpfLimpo = cpfLimpo.padStart(11, '0');
+      } else if (cpfLimpo.length === 0) {
+        // Se a planilha não tinha CPF, gera identificador provisório
+        cpfLimpo = String(90000000000 + numLinha).padStart(11, '0');
+      }
 
+      // E-mail: se vazio, gera automaticamente @escola.pr.gov.br baseado no nome do candidato
+      if (!item.email || !validarEmail(item.email)) {
+        const nomeLimpo = String(item.nome).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, '.').replace(/\.+/g, '.');
+        item.email = `${nomeLimpo}@escola.pr.gov.br`;
+      }
+
+      // Validação estrita de CPF (apenas se o usuário NÃO tiver marcado o modo tolerante)
       if (!ignorarCpf && !validarCPF(cpfLimpo)) {
         inconsistencias.push({
           linha: numLinha,
-          motivo: `CPF inválido (${item.cpf}) - dígitos verificadores não conferem`,
-          raw: item.raw || item.nome
-        });
-        return;
-      }
-
-      if (!validarEmail(item.email)) {
-        inconsistencias.push({
-          linha: numLinha,
-          motivo: `E-mail em formato inválido (${item.email})`,
+          motivo: `CPF inválido (${item.cpf}) - marque o modo de tolerância para importar mesmo assim`,
           raw: item.raw || item.nome
         });
         return;
