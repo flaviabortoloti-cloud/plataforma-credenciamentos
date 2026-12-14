@@ -288,13 +288,19 @@ const dadosIniciais = {
 };
 
 // Carregar do disco ou iniciar com o padrão
+let dadosEmbutidos = null;
+try {
+  dadosEmbutidos = require('./dados_plataforma.json');
+} catch (e) {
+  dadosEmbutidos = dadosIniciais;
+}
+
 function carregarBanco() {
   try {
     if (process.env.VERCEL && !fs.existsSync(DB_FILE)) {
-      const src = path.join(__dirname, 'dados_plataforma.json');
-      if (fs.existsSync(src)) {
-        fs.copyFileSync(src, DB_FILE);
-      }
+      try {
+        fs.writeFileSync(DB_FILE, JSON.stringify(dadosEmbutidos, null, 2), 'utf8');
+      } catch (e) {}
     }
     if (fs.existsSync(DB_FILE)) {
       const conteudo = fs.readFileSync(DB_FILE, 'utf8');
@@ -306,7 +312,7 @@ function carregarBanco() {
   } catch (err) {
     console.error('Erro ao ler dados_plataforma.json, iniciando padrão:', err.message);
   }
-  return JSON.parse(JSON.stringify(dadosIniciais));
+  return JSON.parse(JSON.stringify(dadosEmbutidos || dadosIniciais));
 }
 
 // Salvar no disco a cada alteração
@@ -336,7 +342,12 @@ function parseBody(req) {
 }
 
 const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url, `http://${req.headers.host}`);
+  const originalPath = req.headers['x-matched-path'] || req.headers['x-forwarded-uri'] || req.url;
+  const host = req.headers.host || 'localhost';
+  const url = new URL(originalPath, `http://${host}`);
+  if (!url.search && req.url && req.url.includes('?')) {
+    url.search = req.url.substring(req.url.indexOf('?'));
+  }
   const pathname = url.pathname;
 
   // Servir Arquivos Estáticos da pasta public
