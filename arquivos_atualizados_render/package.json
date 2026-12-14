@@ -1,0 +1,12 @@
+{
+  "name": "plataforma-credenciamentos",
+  "version": "1.0.0",
+  "description": "Plataforma institucional de credenciamentos e processos seletivos",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
