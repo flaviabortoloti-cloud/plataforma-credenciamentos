@@ -326,12 +326,40 @@ function salvarBanco(banco) {
 
 const db = carregarBanco();
 
+function corrigirTexto(val) {
+  if (val === undefined || val === null) return '';
+  let str = String(val).trim();
+  // Corrige sequências UTF-8 lidas acidentalmente como Latin-1 / Windows-1252 (ex: EducaÃ§Ã£o -> Educação)
+  if (/Ã[\x80-\xBF]|Â[\xA0-\xBF]/.test(str)) {
+    try {
+      const bytes = Uint8Array.from(Array.from(str).map(ch => ch.charCodeAt(0) & 0xff));
+      const decodificado = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+      if (decodificado && !decodificado.includes('\uFFFD')) {
+        str = decodificado;
+      }
+    } catch (_) {}
+  }
+  return str;
+}
+
+function normalizarChaveComparacao(val) {
+  return corrigirTexto(val)
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function parseBody(req) {
   return new Promise((resolve, reject) => {
-    let body = '';
-    req.on('data', chunk => { body += chunk.toString(); });
+    const chunks = [];
+    req.on('data', chunk => {
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+    });
     req.on('end', () => {
       try {
+        const body = Buffer.concat(chunks).toString('utf8');
         resolve(body ? JSON.parse(body) : {});
       } catch (err) {
         resolve({});
@@ -630,47 +658,79 @@ const server = http.createServer(async (req, res) => {
     return res.end(JSON.stringify({ sucesso: true, agendamento: cand.agendamento }));
   }
 
-  // API: Agendamento em Lote Sequencial de Entrevistas
+  // API: Agendamento em Lote Sequencial de Entrevistas (Duração + Intervalo = Passo Real)
   const matchAgendarLote = pathname.match(/^\/api\/processos\/([^\/]+)\/agendar-lote$/);
   if (matchAgendarLote && req.method === 'POST') {
     const procId = matchAgendarLote[1];
-    const { avaliadorId, dataInicio, horarioInicio, intervaloMinutos, duracaoMinutos } = await parseBody(req);
+    const { avaliadorId, avaliadorEmail, dataInicio, horaInicio, horarioInicio, intervaloMinutos, duracaoMinutos, meetLink } = await parseBody(req);
     const lista = db.candidatos[procId] || [];
 
     let elegiveis = lista;
-    if (avaliadorId) {
+    if (avaliadorId && avaliadorId !== 'TODOS') {
       elegiveis = lista.filter(c => c.avaliadorDesignado && c.avaliadorDesignado.id === avaliadorId);
+    } else if (avaliadorEmail && avaliadorEmail !== 'TODOS') {
+      const emailAlvo = avaliadorEmail.toLowerCase().trim();
+      elegiveis = lista.filter(c => c.avaliadorDesignado && (
+        (c.avaliadorDesignado.emailPessoal && c.avaliadorDesignado.emailPessoal.toLowerCase().trim() === emailAlvo) ||
+        (c.avaliadorDesignado.emailGravador && c.avaliadorDesignado.emailGravador.toLowerCase().trim() === emailAlvo)
+      ));
     }
 
     if (elegiveis.length === 0) {
-      res.writeHead(400, { 'Content-Type': 'application/json' });
-      return res.end(JSON.stringify({ erro: 'Nenhum candidato encontrado para agendar com o avaliador informado.' }));
+      res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+      return res.end(JSON.stringify({
+        error: 'Nenhum candidato atribuído a este avaliador neste edital. Atribua os candidatos antes ou selecione "Todos os Candidatos do Edital".',
+        erro: 'Nenhum candidato encontrado para agendar com o avaliador informado.'
+      }));
     }
 
-    const duracao = parseInt(duracaoMinutos, 10) || 30;
-    const intervalo = parseInt(intervaloMinutos, 10) || 30;
+    const durParsed = parseInt(duracaoMinutos, 10);
+    const intParsed = parseInt(intervaloMinutos, 10);
+    const duracao = !isNaN(durParsed) && durParsed > 0 ? durParsed : 30;
+    const intervalo = !isNaN(intParsed) && intParsed >= 0 ? intParsed : 5;
+    const passoTotalMinutos = duracao + intervalo; // Ex: 30 min entrevista + 5 min intervalo = 35 min entre candidatos
 
-    let [hora, min] = (horarioInicio || '14:00').split(':').map(n => parseInt(n, 10) || 0);
+    const horarioBase = horaInicio || horarioInicio || '13:30';
+    let [hora, min] = horarioBase.split(':').map(n => parseInt(n, 10) || 0);
     let minutosCorrentes = hora * 60 + min;
+    const dataBaseStr = dataInicio || new Date().toISOString().split('T')[0];
 
     elegiveis.forEach(c => {
-      const h = Math.floor(minutosCorrentes / 60);
-      const m = minutosCorrentes % 60;
+      const diasExtras = Math.floor(minutosCorrentes / 1440);
+      const minDoDia = minutosCorrentes % 1440;
+      const h = Math.floor(minDoDia / 60);
+      const m = minDoDia % 60;
       const horarioStr = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
 
+      let dataFinalStr = dataBaseStr;
+      if (diasExtras > 0) {
+        const partesData = dataBaseStr.split('-').map(Number);
+        if (partesData.length === 3) {
+          const dt = new Date(Date.UTC(partesData[0], partesData[1] - 1, partesData[2] + diasExtras));
+          dataFinalStr = dt.toISOString().split('T')[0];
+        }
+      }
+
       c.agendamento = {
-        data: dataInicio || new Date().toISOString().split('T')[0],
+        data: dataFinalStr,
         horario: horarioStr,
         duracaoMinutos: duracao,
-        meetLink: (c.agendamento && c.agendamento.meetLink) || `https://meet.google.com/futuro-${procId.replace(/[^a-zA-Z0-9]/g, '')}-${c.id}`
+        intervaloMinutos: intervalo,
+        meetLink: (meetLink && meetLink.trim()) || (c.agendamento && c.agendamento.meetLink) || `https://meet.google.com/futuro-${procId.replace(/[^a-zA-Z0-9]/g, '')}-${c.id}`
       };
 
-      minutosCorrentes += intervalo;
+      minutosCorrentes += passoTotalMinutos;
     });
 
     salvarBanco(db);
-    res.writeHead(200, { 'Content-Type': 'application/json' });
-    return res.end(JSON.stringify({ sucesso: true, totalAgendados: elegiveis.length }));
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    return res.end(JSON.stringify({
+      sucesso: true,
+      totalAgendados: elegiveis.length,
+      passoMinutos: passoTotalMinutos,
+      duracaoMinutos: duracao,
+      intervaloMinutos: intervalo
+    }));
   }
 
   // API: Obter Textos Prontos de Convocação (E-mail e WhatsApp)
@@ -863,8 +923,33 @@ _Comissão Especial de Credenciamento_`;
       ));
     }
 
-    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
     return res.end(JSON.stringify(candidatos));
+  }
+
+  // API: Limpar Lista de Candidatos do Processo ou Excluir Candidato Individual
+  if (matchCandidatos && req.method === 'DELETE') {
+    const procId = matchCandidatos[1];
+    db.candidatos[procId] = [];
+    const proc = db.processos.find(p => p.id === procId);
+    if (proc) proc.totalCandidatos = 0;
+    salvarBanco(db);
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    return res.end(JSON.stringify({ sucesso: true }));
+  }
+
+  const matchExcluirCandidato = pathname.match(/^\/api\/processos\/([^\/]+)\/candidatos\/([^\/]+)$/);
+  if (matchExcluirCandidato && req.method === 'DELETE') {
+    const procId = matchExcluirCandidato[1];
+    const candId = matchExcluirCandidato[2];
+    if (db.candidatos[procId]) {
+      db.candidatos[procId] = db.candidatos[procId].filter(c => c.id !== candId);
+      const proc = db.processos.find(p => p.id === procId);
+      if (proc) proc.totalCandidatos = db.candidatos[procId].length;
+      salvarBanco(db);
+    }
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    return res.end(JSON.stringify({ sucesso: true }));
   }
 
   // API: Atribuir Avaliador a Candidato Individual
@@ -977,7 +1062,7 @@ _Comissão Especial de Credenciamento_`;
     }));
   }
 
-  // API: Importar Candidatos (Planilha ou Texto)
+  // API: Importar Candidatos (Planilha ou Texto - Preserva Acentos, Todas as Colunas e Múltiplos Componentes Curriculares)
   const matchImportar = pathname.match(/^\/api\/processos\/([^\/]+)\/importar$/);
   if (matchImportar && req.method === 'POST') {
     const procId = matchImportar[1];
@@ -989,35 +1074,51 @@ _Comissão Especial de Credenciamento_`;
 
     const validos = [];
     const inconsistencias = [];
-    const cpfsVistosNesteLote = new Set();
+    const chavesVistasNesteLote = new Set();
 
     let itensParaProcessar = [];
 
     if (Array.isArray(candidatos) && candidatos.length > 0) {
-      itensParaProcessar = candidatos.map((item, idx) => ({
-        linha: idx + 1,
-        inscricao: item.numeroInscricao || item.inscricao || `2026-${String(idx + 1).padStart(3, '0')}`,
-        nome: item.nome || '',
-        cpf: item.cpf || '',
-        email: item.email || '',
-        cargo: item.cargo || item.componenteCurricular || '',
-        municipio: item.municipio || item.cidade || '',
-        nre: item.nre || item.nucleo || item.municipio || '',
-        rg: item.rg || '',
-        telefone: item.telefone || item.contato || ''
-      }));
+      itensParaProcessar = candidatos.map((item, idx) => {
+        const extrasLimpos = {};
+        if (item.dadosExtras && typeof item.dadosExtras === 'object') {
+          Object.keys(item.dadosExtras).forEach(k => {
+            const chaveLimpa = corrigirTexto(k);
+            const valorLimpo = corrigirTexto(item.dadosExtras[k]);
+            if (chaveLimpa && valorLimpo !== '') {
+              extrasLimpos[chaveLimpa] = valorLimpo;
+            }
+          });
+        }
+        return {
+          linha: idx + 1,
+          inscricao: corrigirTexto(item.numeroInscricao || item.inscricao) || `2026-${String(db.candidatos[procId].length + idx + 1).padStart(3, '0')}`,
+          nome: corrigirTexto(item.nome || ''),
+          cpf: corrigirTexto(item.cpf || ''),
+          email: corrigirTexto(item.email || ''),
+          cargo: corrigirTexto(item.cargo || item.componenteCurricular || ''),
+          vinculo: corrigirTexto(item.vinculo || ''),
+          municipio: corrigirTexto(item.municipio || item.cidade || ''),
+          nre: corrigirTexto(item.nre || item.nucleo || item.municipio || ''),
+          rg: corrigirTexto(item.rg || ''),
+          telefone: corrigirTexto(item.telefone || item.contato || ''),
+          notaTitulosPrevia: item.notaTitulosPrevia !== undefined && item.notaTitulosPrevia !== '' ? item.notaTitulosPrevia : null,
+          dadosExtras: extrasLimpos
+        };
+      });
     } else if (texto) {
-      const linhas = texto.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+      const textoCorrigido = corrigirTexto(texto);
+      const linhas = textoCorrigido.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
       itensParaProcessar = linhas.map((linha, index) => {
         let divisor = ';';
         if (linha.includes('\t')) divisor = '\t';
         else if (!linha.includes(';') && linha.includes(',')) divisor = ',';
 
-        const partes = linha.split(divisor).map(p => p.trim());
+        const partes = linha.split(divisor).map(p => corrigirTexto(p));
         return {
           linha: index + 1,
           raw: linha,
-          inscricao: partes[0] || `2026-${String(index + 1).padStart(3, '0')}`,
+          inscricao: partes[0] || `2026-${String(db.candidatos[procId].length + index + 1).padStart(3, '0')}`,
           nome: partes[1] || '',
           cpf: partes[2] || '',
           email: partes[3] || '',
@@ -1025,7 +1126,8 @@ _Comissão Especial de Credenciamento_`;
           municipio: partes[5] || '',
           nre: partes[5] || '',
           rg: partes[6] || '',
-          telefone: partes[7] || ''
+          telefone: partes[7] || '',
+          dadosExtras: {}
         };
       });
     }
@@ -1048,14 +1150,13 @@ _Comissão Especial de Credenciamento_`;
       if (cpfLimpo.length > 0 && cpfLimpo.length < 11) {
         cpfLimpo = cpfLimpo.padStart(11, '0');
       } else if (cpfLimpo.length === 0) {
-        // Se a planilha não tinha CPF, gera identificador provisório
         cpfLimpo = String(90000000000 + numLinha).padStart(11, '0');
       }
 
       // E-mail: se vazio, gera automaticamente @escola.pr.gov.br baseado no nome do candidato
       if (!item.email || !validarEmail(item.email)) {
-        const nomeLimpo = String(item.nome).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, '.').replace(/\.+/g, '.');
-        item.email = `${nomeLimpo}@escola.pr.gov.br`;
+        const nomeLimpo = String(item.nome).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '.').replace(/\.+/g, '.').replace(/^\.|\.$/g, '');
+        item.email = `${nomeLimpo || 'candidato'}@escola.pr.gov.br`;
       }
 
       // Validação estrita de CPF (apenas se o usuário NÃO tiver marcado o modo tolerante)
@@ -1068,37 +1169,47 @@ _Comissão Especial de Credenciamento_`;
         return;
       }
 
-      if (cpfsVistosNesteLote.has(cpfLimpo)) {
+      const cargoFinal = item.cargo || 'Docente / Instrutor';
+      const compChave = normalizarChaveComparacao(cargoFinal);
+      // Permite que o MESMO candidato (mesmo CPF) se inscreva em DOIS ou mais Componentes Curriculares distintos!
+      const chaveUnicaInscricao = `${cpfLimpo}::${compChave}`;
+
+      if (chavesVistasNesteLote.has(chaveUnicaInscricao)) {
         inconsistencias.push({
           linha: numLinha,
-          motivo: `CPF duplicado dentro do mesmo lote de importação (${item.cpf})`,
-          raw: item.raw || item.nome
+          motivo: `Inscrição repetida para o mesmo CPF (${formatarCPF(cpfLimpo)}) no mesmo Componente Curricular (${cargoFinal})`,
+          raw: `${item.nome} — ${cargoFinal}`
         });
         return;
       }
-      cpfsVistosNesteLote.add(cpfLimpo);
+      chavesVistasNesteLote.add(chaveUnicaInscricao);
 
-      const jaExiste = db.candidatos[procId].some(c => c.cpf.replace(/\D/g, '') === cpfLimpo);
-      if (jaExiste) {
+      const jaExisteMesmoComponente = db.candidatos[procId].some(c =>
+        (c.cpf || '').replace(/\D/g, '') === cpfLimpo &&
+        normalizarChaveComparacao(c.cargo || 'Docente / Instrutor') === compChave
+      );
+      if (jaExisteMesmoComponente) {
         inconsistencias.push({
           linha: numLinha,
-          motivo: `Candidato já cadastrado neste credenciamento (CPF ${item.cpf})`,
-          raw: item.raw || item.nome
+          motivo: `Candidato já cadastrado neste edital para o mesmo Componente Curricular (${cargoFinal} — CPF ${formatarCPF(cpfLimpo)})`,
+          raw: `${item.nome} — ${cargoFinal}`
         });
         return;
       }
 
       validos.push({
-        id: 'c-' + Date.now() + '-' + Math.random().toString(36).substr(2, 5),
+        id: 'c-' + Date.now() + '-' + Math.random().toString(36).substr(2, 6),
         numeroInscricao: item.inscricao,
         nome: item.nome,
         cpf: formatarCPF(cpfLimpo),
         email: item.email.toLowerCase().trim(),
-        cargo: item.cargo || 'Docente / Instrutor',
+        cargo: cargoFinal,
+        vinculo: item.vinculo || '',
         municipio: item.municipio || 'Curitiba',
         nre: item.nre || item.municipio || 'Curitiba',
         rg: item.rg || '',
         telefone: item.telefone || '',
+        dadosExtras: item.dadosExtras || {},
         status: 'Inscrito - Aguardando Homologação',
         avaliadorDesignado: null,
         agendamento: null,
@@ -1115,7 +1226,7 @@ _Comissão Especial de Credenciamento_`;
 
     salvarBanco(db);
 
-    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
     return res.end(JSON.stringify({
       totalRecebido: itensParaProcessar.length,
       validos,
@@ -1136,28 +1247,38 @@ _Comissão Especial de Credenciamento_`;
       return notaB - notaA;
     });
 
+    // Coleta todas as colunas extras trazidas da planilha original
+    const colunasExtrasSet = new Set();
+    ordenados.forEach(c => {
+      if (c.dadosExtras && typeof c.dadosExtras === 'object') {
+        Object.keys(c.dadosExtras).forEach(k => colunasExtrasSet.add(k));
+      }
+    });
+    const colunasExtras = Array.from(colunasExtrasSet);
+
     const cabecalho = [
-      'Classificacao',
-      'Inscricao',
+      'Classificação',
+      'Inscrição',
       'Nome Completo',
       'CPF',
       'RG',
-      'Cargo / Componente',
-      'Municipio',
+      'Componente Curricular / Cargo',
+      'Município',
       'NRE',
       'Telefone',
       'E-mail',
       'Data Entrevista Agendada',
-      'Horario Entrevista',
-      'Nota Titulos (40%)',
+      'Horário Entrevista',
+      'Nota Títulos (40%)',
       'Nota Entrevista (60%)',
-      'Media Final',
-      'Situacao / Status',
+      'Média Final',
+      'Situação / Status',
       'Avaliador Titular',
-      'Email Pessoal Avaliador',
-      'Email Gravador Meet @escola',
-      'Link Gravacao Meet',
-      'Data Avaliacao'
+      'E-mail Pessoal Avaliador',
+      'E-mail Gravador Meet @escola',
+      'Link Gravação Meet',
+      'Data Avaliação',
+      ...colunasExtras
     ];
 
     const linhasCSV = [cabecalho.join(';')];
@@ -1166,29 +1287,31 @@ _Comissão Especial de Credenciamento_`;
       const av = c.avaliacao || {};
       const des = c.avaliadorDesignado || {};
       const ag = c.agendamento || {};
+      const extras = c.dadosExtras || {};
       const pos = av.notaFinal !== undefined ? idx + 1 : 'Pendente';
       const linha = [
         pos,
-        `"${c.numeroInscricao || ''}"`,
-        `"${c.nome || ''}"`,
-        `"${c.cpf || ''}"`,
-        `"${c.rg || ''}"`,
-        `"${c.cargo || ''}"`,
-        `"${c.municipio || ''}"`,
-        `"${c.nre || ''}"`,
-        `"${c.telefone || ''}"`,
-        `"${c.email || ''}"`,
-        `"${ag.data || ''}"`,
-        `"${ag.horario || ''}"`,
+        `"${(c.numeroInscricao || '').replace(/"/g, '""')}"`,
+        `"${(c.nome || '').replace(/"/g, '""')}"`,
+        `"${(c.cpf || '').replace(/"/g, '""')}"`,
+        `"${(c.rg || '').replace(/"/g, '""')}"`,
+        `"${(c.cargo || '').replace(/"/g, '""')}"`,
+        `"${(c.municipio || '').replace(/"/g, '""')}"`,
+        `"${(c.nre || '').replace(/"/g, '""')}"`,
+        `"${(c.telefone || '').replace(/"/g, '""')}"`,
+        `"${(c.email || '').replace(/"/g, '""')}"`,
+        `"${(ag.data || '').replace(/"/g, '""')}"`,
+        `"${(ag.horario || '').replace(/"/g, '""')}"`,
         av.notaTitulos !== undefined ? av.notaTitulos.toFixed(2).replace('.', ',') : '',
         av.notaEntrevista !== undefined ? av.notaEntrevista.toFixed(2).replace('.', ',') : '',
         av.notaFinal !== undefined ? av.notaFinal.toFixed(2).replace('.', ',') : '',
-        `"${c.status || ''}"`,
-        `"${des.nome || av.avaliador || ''}"`,
-        `"${des.emailPessoal || av.avaliador || ''}"`,
-        `"${des.emailGravador || ''}"`,
-        `"${av.gravacaoUrl || ''}"`,
-        `"${av.dataAvaliacao || ''}"`
+        `"${(c.status || '').replace(/"/g, '""')}"`,
+        `"${(des.nome || av.avaliador || '').replace(/"/g, '""')}"`,
+        `"${(des.emailPessoal || av.avaliador || '').replace(/"/g, '""')}"`,
+        `"${(des.emailGravador || '').replace(/"/g, '""')}"`,
+        `"${(av.gravacaoUrl || '').replace(/"/g, '""')}"`,
+        `"${(av.dataAvaliacao || '').replace(/"/g, '""')}"`,
+        ...colunasExtras.map(col => `"${String(extras[col] !== undefined ? extras[col] : '').replace(/"/g, '""')}"`)
       ];
       linhasCSV.push(linha.join(';'));
     });

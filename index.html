@@ -208,6 +208,9 @@
               <button onclick="mostrarAba('importar')" class="aba-admin-only bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-2.5 rounded-lg border shadow-sm flex items-center gap-1.5">
                 📥 Importar Mais
               </button>
+              <button onclick="limparListaCandidatos()" title="Apagar todos os candidatos deste edital para reimportar planilha limpa" class="aba-admin-only bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold px-3 py-2.5 rounded-lg shadow-sm flex items-center gap-1">
+                🗑️ Limpar Lista
+              </button>
             </div>
           </div>
 
@@ -371,24 +374,35 @@
               </button>
             </div>
 
-            <!-- Pré-visualização dos Dados da Planilha Carregada -->
-            <div id="painelPreviaPlanilha" class="hidden bg-slate-50 border rounded-xl p-5 space-y-3">
-              <div class="flex items-center justify-between">
+            <!-- Pré-visualização dos Dados da Planilha Carregada + Mapeador de Todas as Colunas -->
+            <div id="painelPreviaPlanilha" class="hidden bg-slate-50 border rounded-xl p-5 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <h5 class="font-bold text-slate-900 text-sm" id="previaTituloArquivo">Planilha Carregada</h5>
-                  <p class="text-xs text-slate-500" id="previaContagemLinhas"></p>
+                  <p class="text-xs text-emerald-700 font-medium" id="previaContagemLinhas"></p>
                 </div>
                 <div class="flex gap-2">
-                  <button onclick="cancelarPreviaPlanilha()" class="text-xs px-3 py-1.5 border rounded-lg text-slate-600 hover:bg-slate-100">Cancelar</button>
+                  <button onclick="cancelarPreviaPlanilha()" class="text-xs px-3 py-1.5 border rounded-lg text-slate-600 hover:bg-slate-100 bg-white">Cancelar</button>
                   <button onclick="confirmarImportacaoPlanilha()" id="btnConfirmarImportacao" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-1.5 rounded-lg shadow-sm">
                     Confirmar e Importar Candidatos
                   </button>
                 </div>
               </div>
 
-              <!-- Mini Tabela de Amostra -->
-              <div class="overflow-x-auto border rounded-lg bg-white max-h-48 text-xs">
-                <table class="w-full text-left" id="tabelaPrevia">
+              <!-- Mapeador Interativo das Colunas da Planilha -->
+              <div id="painelMapeamentoColunas" class="hidden bg-white border border-indigo-100 rounded-lg p-3.5 space-y-2.5 text-xs">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                  <span class="font-bold text-indigo-950">🗂️ Mapeamento das Colunas da Sua Planilha (ajuste se desejar):</span>
+                  <span id="badgeColunasExtrasInfo" class="text-[11px] bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded font-medium"></span>
+                </div>
+                <div id="gridSelectsMapeamento" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                  <!-- Selects gerados dinamicamente com as colunas reais da planilha -->
+                </div>
+              </div>
+
+              <!-- Mini Tabela de Amostra (com todas as colunas reconhecidas) -->
+              <div class="overflow-x-auto border rounded-lg bg-white max-h-64 text-xs">
+                <table class="w-full text-left whitespace-nowrap" id="tabelaPrevia">
                   <!-- Carregado via JS -->
                 </table>
               </div>
@@ -435,11 +449,11 @@
               </div>
               <div class="flex items-start gap-2">
                 <span class="text-indigo-600 font-bold">2.</span>
-                <span><strong>Detecção de Duplicidade:</strong> Rejeita candidatos com mesmo CPF no mesmo arquivo ou já inscritos neste edital.</span>
+                <span><strong>Múltiplos Componentes Curriculares:</strong> Permite ao mesmo candidato (mesmo CPF) inscrever-se em dois ou mais Componentes Curriculares distintos, bloqueando apenas inscrições repetidas no mesmo componente.</span>
               </div>
               <div class="flex items-start gap-2">
                 <span class="text-indigo-600 font-bold">3.</span>
-                <span><strong>Detecção de Colunas:</strong> Mapeia automaticamente nomes comuns como "Nome Completo", "Candidato", "Disciplina", "Componente", "Cidade", etc.</span>
+                <span><strong>100% das Colunas & Acentuação:</strong> Reconhece automaticamente acentos (UTF-8 e Excel Windows-1252) e preserva todas as colunas originais da planilha na ficha do candidato e na exportação.</span>
               </div>
               <div class="flex items-start gap-2">
                 <span class="text-indigo-600 font-bold">4.</span>
@@ -617,14 +631,14 @@
           </div>
           <div>
             <label class="block text-slate-700 font-semibold mb-1">Horário Inicial</label>
-            <input type="time" id="loteHoraInicio" value="13:30" class="w-full border rounded-lg p-2 bg-white">
+            <input type="time" id="loteHoraInicio" value="13:30" oninput="atualizarResumoPassoLote()" class="w-full border rounded-lg p-2 bg-white">
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-slate-700 font-semibold mb-1">Duração por Candidato</label>
-            <select id="loteDuracaoMinutos" class="w-full border rounded-lg p-2 bg-white">
+            <select id="loteDuracaoMinutos" onchange="atualizarResumoPassoLote()" class="w-full border rounded-lg p-2 bg-white">
               <option value="15">15 minutos</option>
               <option value="20">20 minutos</option>
               <option value="25">25 minutos</option>
@@ -635,13 +649,17 @@
           </div>
           <div>
             <label class="block text-slate-700 font-semibold mb-1">Intervalo entre Bancas</label>
-            <select id="loteIntervaloMinutos" class="w-full border rounded-lg p-2 bg-white">
+            <select id="loteIntervaloMinutos" onchange="atualizarResumoPassoLote()" class="w-full border rounded-lg p-2 bg-white">
               <option value="0">Sem intervalo (Direto)</option>
               <option value="5" selected>5 minutos (Recomendado)</option>
               <option value="10">10 minutos</option>
               <option value="15">15 minutos</option>
             </select>
           </div>
+        </div>
+
+        <div id="resumoCalculoLote" class="bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-lg p-2.5 text-[11px] font-medium">
+          ⏱️ Passo entre candidatos: <strong>35 min</strong> (30 min de entrevista + 5 min de intervalo • Ex: 13:30 &rarr; 14:05 &rarr; 14:40)
         </div>
 
         <div>
@@ -1435,6 +1453,12 @@ function doGet(e) {
 
       <div class="overflow-y-auto space-y-4 pr-2 flex-1">
         
+        <!-- Dados Complementares Importados da Planilha Original -->
+        <div id="fichaDadosExtrasBloco" class="hidden bg-slate-50 border border-slate-200 rounded-lg p-3.5">
+          <h4 class="font-bold text-slate-800 uppercase tracking-wide text-[10px] mb-2">📋 Dados Completos da Planilha de Inscrição</h4>
+          <div id="fichaDadosExtrasConteudo" class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-[11px] text-slate-700"></div>
+        </div>
+
         <!-- Bloco Operacional do Google Meet -->
         <div class="bg-indigo-50/70 border border-indigo-100 rounded-lg p-4">
           <div class="flex items-center gap-2 mb-2">
@@ -2056,12 +2080,21 @@ function doGet(e) {
             ? 'bg-rose-50 text-rose-700 border-rose-200'
             : 'bg-blue-50 text-blue-700 border-blue-200';
 
+        const chavesExtrasCand = c.dadosExtras ? Object.keys(c.dadosExtras).filter(k => c.dadosExtras[k] !== '') : [];
+        const resumoExtrasHtml = chavesExtrasCand.length > 0 ? `
+          <div class="mt-1 flex flex-wrap gap-1">
+            ${chavesExtrasCand.slice(0, 4).map(k => `<span class="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded border border-slate-200"><strong>${k}:</strong> ${c.dadosExtras[k]}</span>`).join('')}
+            ${chavesExtrasCand.length > 4 ? `<span class="text-[10px] text-indigo-600 font-medium px-1">+${chavesExtrasCand.length - 4} col.</span>` : ''}
+          </div>
+        ` : '';
+
         tr.innerHTML = `
           <td class="py-3 px-3 font-mono font-bold text-slate-700">${c.numeroInscricao}</td>
           <td class="py-3 px-4">
             <span class="font-bold text-slate-900 block text-xs">${c.nome}</span>
             <span class="text-[11px] text-slate-500 font-mono">CPF: ${c.cpf} ${c.rg ? `• RG: ${c.rg}` : ''}</span>
             <span class="text-[11px] text-slate-400 block">${c.email} ${c.telefone ? `• ${c.telefone}` : ''}</span>
+            ${resumoExtrasHtml}
             ${c.agendamento && c.agendamento.data ? `
               <span class="mt-1 inline-flex items-center gap-1 text-[10px] font-medium bg-indigo-50 text-indigo-800 border border-indigo-100 px-1.5 py-0.5 rounded font-mono">
                 🗓️ ${c.agendamento.data} às ${c.agendamento.horario} (${c.agendamento.duracaoMinutos || 30}m)
@@ -2110,11 +2143,39 @@ function doGet(e) {
                   📝 ${c.avaliacao ? 'Ver' : 'Avaliar'}
                 </button>
               ` : ''}
+              ${perfilAtivo.tipo === 'admin' ? `
+                <button onclick="excluirCandidatoIndividual('${c.id}', '${(c.nome || '').replace(/'/g, "\\'")}')" title="Remover esta inscrição" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 px-2 py-1.5 rounded-lg border border-rose-200 transition">
+                  🗑️
+                </button>
+              ` : ''}
             </div>
           </td>
         `;
         tbody.appendChild(tr);
       });
+    }
+
+    async function excluirCandidatoIndividual(candId, nome) {
+      if (!estaAutenticadoAdmin()) {
+        abrirModalAuth('Apenas administradores podem excluir inscrições.');
+        return;
+      }
+      if (!confirm(`Deseja remover a inscrição de "${nome}"?`)) return;
+      await fetch(`/api/processos/${processoAtualId}/candidatos/${candId}`, { method: 'DELETE' });
+      await carregarCandidatos(processoAtualId);
+      carregarProcessos();
+    }
+
+    async function limparListaCandidatos() {
+      if (!estaAutenticadoAdmin()) {
+        abrirModalAuth('Apenas administradores podem limpar a lista de candidatos.');
+        return;
+      }
+      if (!processoAtualId) return;
+      if (!confirm('Confirma a limpeza de TODOS os candidatos deste edital para realizar uma nova importação limpa?')) return;
+      await fetch(`/api/processos/${processoAtualId}/candidatos`, { method: 'DELETE' });
+      await carregarCandidatos(processoAtualId);
+      carregarProcessos();
     }
 
     async function atribuirAvaliadorInline(candidatoId) {
@@ -2168,6 +2229,85 @@ function doGet(e) {
       }
     });
 
+    let estadoPlanilhaAtual = {
+      nomeArquivo: '',
+      cabecalhos: [],
+      objetosBrutos: [],
+      mapeamento: {}
+    };
+
+    function corrigirMojibake(val) {
+      if (val === undefined || val === null) return '';
+      let str = String(val).trim();
+      // Recupera acentuação UTF-8 lida como Windows-1252 / Latin-1 (ex: EducaÃ§Ã£o -> Educação)
+      if (/Ã[\x80-\xBF]|Â[\xA0-\xBF]/.test(str)) {
+        try {
+          const bytes = Uint8Array.from(Array.from(str).map(ch => ch.charCodeAt(0) & 0xff));
+          const dec = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+          if (dec && !dec.includes('\uFFFD')) str = dec;
+        } catch (_) {}
+      }
+      return str;
+    }
+
+    // Parser nativo RFC-4180 para arquivos CSV (suporta UTF-8 e Windows-1252 ANSI do Excel sem perder acentos!)
+    function parsearCSVTextoNativo(texto) {
+      const textoLimpo = texto.replace(/^\uFEFF/, '');
+      // Detecta delimitador predominante na primeira linha útil (; ou \t ou ,)
+      const primeiraLinha = (textoLimpo.split(/\r?\n/).find(l => l.trim().length > 0) || '');
+      const qtdPontoVirgula = (primeiraLinha.match(/;/g) || []).length;
+      const qtdTab = (primeiraLinha.match(/\t/g) || []).length;
+      const qtdVirgula = (primeiraLinha.match(/,/g) || []).length;
+      let delim = ';';
+      if (qtdTab >= qtdPontoVirgula && qtdTab >= qtdVirgula && qtdTab > 0) delim = '\t';
+      else if (qtdVirgula > qtdPontoVirgula) delim = ',';
+
+      const linhas = [];
+      let linhaAtual = [];
+      let campo = '';
+      let emAspas = false;
+
+      for (let i = 0; i < textoLimpo.length; i++) {
+        const ch = textoLimpo[i];
+        const prox = textoLimpo[i + 1];
+        if (emAspas) {
+          if (ch === '"' && prox === '"') {
+            campo += '"';
+            i++;
+          } else if (ch === '"') {
+            emAspas = false;
+          } else {
+            campo += ch;
+          }
+        } else {
+          if (ch === '"') {
+            emAspas = true;
+          } else if (ch === delim) {
+            linhaAtual.push(corrigirMojibake(campo));
+            campo = '';
+          } else if (ch === '\r' && prox === '\n') {
+            linhaAtual.push(corrigirMojibake(campo));
+            linhas.push(linhaAtual);
+            linhaAtual = [];
+            campo = '';
+            i++;
+          } else if (ch === '\n' || ch === '\r') {
+            linhaAtual.push(corrigirMojibake(campo));
+            linhas.push(linhaAtual);
+            linhaAtual = [];
+            campo = '';
+          } else {
+            campo += ch;
+          }
+        }
+      }
+      if (campo.length > 0 || linhaAtual.length > 0) {
+        linhaAtual.push(corrigirMojibake(campo));
+        linhas.push(linhaAtual);
+      }
+      return linhas.filter(r => r.some(c => String(c || '').trim() !== ''));
+    }
+
     async function processarArquivoPlanilha(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -2175,24 +2315,35 @@ function doGet(e) {
       const reader = new FileReader();
       reader.onload = function(e) {
         try {
-          const data = new Uint8Array(e.target.result);
-          const workbook = XLSX.read(data, { type: 'array' });
-          const firstSheetName = workbook.SheetNames[0];
-          const worksheet = workbook.Sheets[firstSheetName];
+          const uint8 = new Uint8Array(e.target.result);
+          const nomeLower = (file.name || '').toLowerCase();
+          let matriz = [];
 
-          // Leitura em matriz 2D para detectar automaticamente cabeçalhos mesmo com linhas de título no topo
-          const matriz = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '', raw: false });
+          if (nomeLower.endsWith('.csv') || nomeLower.endsWith('.txt')) {
+            // Decodificação automática UTF-8 estrito com fallback imediato para Windows-1252 (Excel Brasil)
+            let textoDecodificado = '';
+            try {
+              textoDecodificado = new TextDecoder('utf-8', { fatal: true }).decode(uint8);
+            } catch (_) {
+              textoDecodificado = new TextDecoder('windows-1252').decode(uint8);
+            }
+            matriz = parsearCSVTextoNativo(textoDecodificado);
+          } else {
+            const workbook = XLSX.read(uint8, { type: 'array', codepage: 65001 });
+            const firstSheetName = workbook.SheetNames[0];
+            const worksheet = workbook.Sheets[firstSheetName];
+            const rawMatriz = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '', raw: false });
+            matriz = (rawMatriz || []).map(row =>
+              Array.isArray(row) ? row.map(cell => corrigirMojibake(cell)) : []
+            );
+          }
+
           if (!matriz || matriz.length === 0) {
             alert('A planilha parece estar vazia.');
             return;
           }
 
-          candidatosPlanilhaCarregada = extrairCandidatosDeMatriz(matriz);
-          if (candidatosPlanilhaCarregada.length === 0) {
-            alert('Não foi possível localizar candidatos na planilha. Verifique se o arquivo possui nomes de candidatos.');
-            return;
-          }
-          exibirPreviaPlanilha(file.name, candidatosPlanilhaCarregada);
+          prepararDadosEMapeamentoPlanilha(file.name, matriz);
         } catch (err) {
           alert('Erro ao ler planilha: ' + err.message);
         }
@@ -2201,22 +2352,35 @@ function doGet(e) {
     }
 
     function normalizarTextoChave(str) {
-      return String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+      return corrigirMojibake(str).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
     }
 
-    function extrairCandidatosDeMatriz(matriz) {
-      const palavrasCabecalho = ['nome', 'candidato', 'servidor', 'interessado', 'participante', 'cpf', 'documento', 'inscricao', 'protocolo', 'email', 'cargo', 'disciplina', 'componente', 'funcao', 'municipio', 'nre', 'rg'];
+    function detectarColunaPadrao(cabecalhos, listaTermosPrioritarios, colunasJaUsadas = new Set()) {
+      // 1ª passada: igualdade exata normalizada
+      for (const termo of listaTermosPrioritarios) {
+        const exata = cabecalhos.find(h => !colunasJaUsadas.has(h) && normalizarTextoChave(h) === termo);
+        if (exata) return exata;
+      }
+      // 2ª passada: contém o termo
+      for (const termo of listaTermosPrioritarios) {
+        const parcial = cabecalhos.find(h => !colunasJaUsadas.has(h) && normalizarTextoChave(h).includes(termo));
+        if (parcial) return parcial;
+      }
+      return '';
+    }
+
+    function prepararDadosEMapeamentoPlanilha(nomeArquivo, matriz) {
+      const palavrasCabecalho = ['nome', 'candidato', 'servidor', 'interessado', 'participante', 'cpf', 'documento', 'inscricao', 'protocolo', 'email', 'cargo', 'disciplina', 'componente', 'funcao', 'municipio', 'nre', 'nucleo', 'rg', 'telefone', 'celular', 'vinculo', 'escola', 'pontuacao', 'titulo'];
       let linhaCabecalhoIdx = -1;
       let melhorPontuacao = 0;
 
-      // Procura nas primeiras 15 linhas qual é a linha real de cabeçalho
       for (let i = 0; i < Math.min(15, matriz.length); i++) {
         const row = matriz[i];
         if (!Array.isArray(row)) continue;
         let pontos = 0;
         row.forEach(cell => {
           const norm = normalizarTextoChave(cell);
-          if (norm && norm.length <= 35 && palavrasCabecalho.some(p => norm.includes(p))) {
+          if (norm && norm.length <= 45 && palavrasCabecalho.some(p => norm.includes(p))) {
             pontos++;
           }
         });
@@ -2226,28 +2390,201 @@ function doGet(e) {
         }
       }
 
-      // Se encontrou cabeçalho claro, converte as linhas seguintes em objetos chave-valor
       if (linhaCabecalhoIdx !== -1 && melhorPontuacao >= 1) {
-        const cabecalhos = matriz[linhaCabecalhoIdx].map((h, idx) => String(h || `col_${idx}`).trim());
-        const objetos = [];
+        const linhaCab = matriz[linhaCabecalhoIdx];
+        const maxCols = Math.max(linhaCab.length, ...matriz.slice(linhaCabecalhoIdx + 1).map(r => (r ? r.length : 0)));
+        const cabecalhos = [];
+        const nomesVistos = {};
+
+        for (let c = 0; c < maxCols; c++) {
+          let nomeCol = corrigirMojibake(linhaCab[c] || '').trim();
+          if (!nomeCol) {
+            // Verifica se há dados nessa coluna nas linhas abaixo
+            const temValor = matriz.slice(linhaCabecalhoIdx + 1).some(r => r && String(r[c] || '').trim() !== '');
+            if (!temValor) continue;
+            nomeCol = `Coluna ${c + 1}`;
+          }
+          if (nomesVistos[nomeCol]) {
+            nomesVistos[nomeCol]++;
+            nomeCol = `${nomeCol} (${nomesVistos[nomeCol]})`;
+          } else {
+            nomesVistos[nomeCol] = 1;
+          }
+          cabecalhos.push({ indice: c, titulo: nomeCol });
+        }
+
+        const objetosBrutos = [];
         for (let r = linhaCabecalhoIdx + 1; r < matriz.length; r++) {
           const row = matriz[r];
           if (!Array.isArray(row) || row.every(c => String(c || '').trim() === '')) continue;
           const obj = {};
-          cabecalhos.forEach((h, cIdx) => {
-            obj[h] = row[cIdx] !== undefined ? row[cIdx] : '';
+          cabecalhos.forEach(col => {
+            obj[col.titulo] = row[col.indice] !== undefined ? corrigirMojibake(row[col.indice]) : '';
           });
-          objetos.push(obj);
+          objetosBrutos.push(obj);
         }
-        const normalizados = normalizarLinhasPlanilha(objetos);
-        if (normalizados.length > 0) return normalizados;
+
+        const titulosCols = cabecalhos.map(c => c.titulo);
+        const usadas = new Set();
+        const escolher = (termos) => {
+          const col = detectarColunaPadrao(titulosCols, termos, usadas);
+          if (col) usadas.add(col);
+          return col;
+        };
+
+        // Prioriza Componente Curricular / Disciplina ANTES de Cargo genérico!
+        const mapAuto = {
+          nome: escolher(['nomecompleto', 'nomedocandidato', 'nomedoservidor', 'candidato', 'nome', 'servidor', 'interessado', 'participante', 'docente']),
+          cpf: escolher(['cpf', 'nrdoc', 'numerodocumento', 'cpfcnpj', 'documento']),
+          cargo: escolher(['componentecurricular', 'componente', 'disciplinadeinscricao', 'disciplina', 'materia', 'areaatuacao', 'area', 'funcao', 'vaga', 'cargo']),
+          inscricao: escolher(['numeroinscricao', 'ninscricao', 'inscricao', 'protocolo', 'codigo', 'ordem', 'carimbodedatahora']),
+          nre: escolher(['nre', 'nucleoregionaldeeducacao', 'nucleoregional', 'nucleo', 'regional']),
+          municipio: escolher(['municipiodelotacao', 'municipio', 'cidade', 'polo', 'lotacao', 'localidade']),
+          email: escolher(['emailinstitucional', 'enderecodeemail', 'email', 'correioeletronico', 'mail']),
+          telefone: escolher(['telefonecelular', 'celular', 'whatsapp', 'telefone', 'fone', 'tel', 'contato']),
+          rg: escolher(['rg', 'registrogeral', 'ceduladeidentidade', 'identidade'])
+        };
+
+        estadoPlanilhaAtual = {
+          nomeArquivo,
+          cabecalhos: titulosCols,
+          objetosBrutos,
+          mapeamento: mapAuto
+        };
+
+        renderizarMapeadorColunas();
+        aplicarMapeamentoEAtualizarPrevia();
+        return;
       }
 
-      // Fallback inteligente: planilha sem cabeçalho padrão — detecta colunas pelo conteúdo (CPF, E-mail, Nome)
+      // Fallback para lista sem linha de cabeçalho
+      document.getElementById('painelMapeamentoColunas').classList.add('hidden');
+      candidatosPlanilhaCarregada = extrairCandidatosSemCabecalho(matriz);
+      if (candidatosPlanilhaCarregada.length === 0) {
+        alert('Não foi possível localizar candidatos na planilha. Verifique o arquivo enviado.');
+        return;
+      }
+      exibirPreviaPlanilha(nomeArquivo, candidatosPlanilhaCarregada, []);
+    }
+
+    function renderizarMapeadorColunas() {
+      const painelMap = document.getElementById('painelMapeamentoColunas');
+      const grid = document.getElementById('gridSelectsMapeamento');
+      const badge = document.getElementById('badgeColunasExtrasInfo');
+      if (!painelMap || !grid) return;
+
+      const campos = [
+        { chave: 'nome', rotulo: '👤 Nome do Candidato *' },
+        { chave: 'cpf', rotulo: '🪪 CPF' },
+        { chave: 'cargo', rotulo: '📚 Componente Curricular / Cargo' },
+        { chave: 'inscricao', rotulo: '🔢 Nº Inscrição / Protocolo' },
+        { chave: 'nre', rotulo: '🏛️ NRE / Núcleo' },
+        { chave: 'municipio', rotulo: '📍 Município / Cidade' },
+        { chave: 'email', rotulo: '✉️ E-mail' },
+        { chave: 'telefone', rotulo: '📱 Telefone / WhatsApp' },
+        { chave: 'rg', rotulo: '🪪 RG / Identidade' }
+      ];
+
+      const cols = estadoPlanilhaAtual.cabecalhos;
+      badge.innerText = `✓ Todas as ${cols.length} colunas da planilha reconhecidas e preservadas`;
+
+      grid.innerHTML = campos.map(c => {
+        const valorAtual = estadoPlanilhaAtual.mapeamento[c.chave] || '';
+        const opcoes = ['<option value="">-- Automático / Não possui --</option>']
+          .concat(cols.map(col => `<option value="${col.replace(/"/g, '&quot;')}" ${col === valorAtual ? 'selected' : ''}>${col}</option>`))
+          .join('');
+        return `
+          <div>
+            <label class="block text-[10px] font-bold text-slate-600 mb-0.5">${c.rotulo}</label>
+            <select onchange="alterarColunaMapeamento('${c.chave}', this.value)" class="w-full border border-slate-300 rounded p-1.5 bg-slate-50 text-[11px] font-medium text-slate-800 focus:bg-white focus:ring-1 focus:ring-indigo-500">
+              ${opcoes}
+            </select>
+          </div>
+        `;
+      }).join('');
+
+      painelMap.classList.remove('hidden');
+    }
+
+    function alterarColunaMapeamento(campo, novaColuna) {
+      estadoPlanilhaAtual.mapeamento[campo] = novaColuna;
+      aplicarMapeamentoEAtualizarPrevia();
+    }
+
+    function aplicarMapeamentoEAtualizarPrevia() {
+      const { nomeArquivo, cabecalhos, objetosBrutos, mapeamento } = estadoPlanilhaAtual;
+      const colunasPrincipaisUsadas = new Set(Object.values(mapeamento).filter(Boolean));
+      const colunasExtras = cabecalhos.filter(c => !colunasPrincipaisUsadas.has(c));
+
+      candidatosPlanilhaCarregada = objetosBrutos.map((linha, index) => {
+        const ler = (campo) => {
+          const col = mapeamento[campo];
+          return (col && linha[col] !== undefined && linha[col] !== null) ? corrigirMojibake(linha[col]) : '';
+        };
+
+        let nome = ler('nome');
+        if (!nome) {
+          for (const k of cabecalhos) {
+            const val = corrigirMojibake(linha[k] || '');
+            if (/[a-zA-ZÀ-ÿ]{2,}\s+[a-zA-ZÀ-ÿ]{2,}/.test(val) && !val.includes('@')) {
+              nome = val;
+              break;
+            }
+          }
+        }
+
+        let cpf = ler('cpf');
+        const cpfDigits = cpf.replace(/\D/g, '');
+        if (cpfDigits.length > 0 && cpfDigits.length < 11) {
+          cpf = cpfDigits.padStart(11, '0');
+        } else if (cpfDigits.length === 11) {
+          cpf = cpfDigits;
+        }
+
+        let email = ler('email');
+        if (!email && nome) {
+          const nomeNorm = nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '.').replace(/\.+/g, '.').replace(/^\.|\.$/g, '');
+          email = `${nomeNorm || 'candidato'}@escola.pr.gov.br`;
+        }
+
+        const inscricao = ler('inscricao') || `2026-${String(index + 101).padStart(3, '0')}`;
+        const cargo = ler('cargo') || 'Docente / Instrutor';
+        const nre = ler('nre') || '';
+        const municipio = ler('municipio') || nre || 'Curitiba';
+        const rg = ler('rg') || '';
+        const telefone = ler('telefone') || '';
+
+        // Preserva TODAS as demais colunas da planilha em dadosExtras!
+        const dadosExtras = {};
+        colunasExtras.forEach(colEx => {
+          const v = corrigirMojibake(linha[colEx]);
+          if (v !== '') {
+            dadosExtras[colEx] = v;
+          }
+        });
+
+        return {
+          numeroInscricao: inscricao,
+          nome,
+          cpf,
+          email,
+          cargo,
+          municipio,
+          nre: nre || municipio,
+          rg,
+          telefone,
+          dadosExtras
+        };
+      }).filter(item => item.nome && item.nome.length >= 2);
+
+      exibirPreviaPlanilha(nomeArquivo, candidatosPlanilhaCarregada, colunasExtras);
+    }
+
+    function extrairCandidatosSemCabecalho(matriz) {
       const resultadoSemCabecalho = [];
       matriz.forEach((row, rIdx) => {
         if (!Array.isArray(row)) return;
-        const celulas = row.map(c => String(c || '').trim()).filter(Boolean);
+        const celulas = row.map(c => corrigirMojibake(c)).filter(Boolean);
         if (celulas.length === 0) return;
 
         let nome = '';
@@ -2272,7 +2609,7 @@ function doGet(e) {
         });
 
         if (nome) {
-          const nomeNorm = nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '.').replace(/\.+/g, '.');
+          const nomeNorm = nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '.').replace(/\.+/g, '.').replace(/^\.|\.$/g, '');
           resultadoSemCabecalho.push({
             numeroInscricao: `2026-${String(rIdx + 101).padStart(3, '0')}`,
             nome,
@@ -2282,69 +2619,19 @@ function doGet(e) {
             municipio: municipio || 'Curitiba',
             nre: municipio || 'Curitiba',
             rg: '',
-            telefone: ''
+            telefone: '',
+            dadosExtras: {}
           });
         }
       });
       return resultadoSemCabecalho;
     }
 
-    function normalizarLinhasPlanilha(linhas) {
-      return linhas.map((linha, index) => {
-        const chaves = Object.keys(linha);
-        const getValor = (termos) => {
-          for (let termo of termos) {
-            const achou = chaves.find(k => normalizarTextoChave(k).includes(termo));
-            if (achou && linha[achou] !== undefined && linha[achou] !== null && String(linha[achou]).trim() !== '') {
-              return String(linha[achou]).trim();
-            }
-          }
-          return '';
-        };
-
-        const inscricao = getValor(['inscricao', 'protocolo', 'codigo', 'ordem']) || `2026-${String(index + 101).padStart(3, '0')}`;
-        let nome = getValor(['nome', 'candidato', 'servidor', 'interessado', 'completo', 'participante', 'professor', 'docente', 'autor']);
-        let cpf = getValor(['cpf', 'documento', 'identificacao', 'cpfcnpj']);
-
-        // Se não achou nome pelo cabeçalho mas há uma coluna com nome completo na linha
-        if (!nome) {
-          for (const k of chaves) {
-            const val = String(linha[k] || '').trim();
-            if (/[a-zA-ZÀ-ÿ]{2,}\s+[a-zA-ZÀ-ÿ]{2,}/.test(val) && !val.includes('@')) {
-              nome = val;
-              break;
-            }
-          }
-        }
-
-        let cpfDigits = cpf.replace(/\D/g, '');
-        if (cpfDigits.length > 0 && cpfDigits.length < 11) {
-          cpf = cpfDigits.padStart(11, '0');
-        } else if (cpfDigits.length === 11) {
-          cpf = cpfDigits;
-        }
-
-        let email = getValor(['email', 'correio', 'eletronico', 'mail']);
-        if (!email && nome) {
-          const nomeNorm = nome.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, '.').replace(/\.+/g, '.');
-          email = `${nomeNorm}@escola.pr.gov.br`;
-        }
-
-        const cargo = getValor(['cargo', 'disciplina', 'componente', 'funcao', 'area', 'vaga', 'atuacao', 'curso']) || 'Docente / Instrutor';
-        const municipio = getValor(['municipio', 'cidade', 'polo', 'lotacao', 'local']) || 'Curitiba';
-        const nre = getValor(['nre', 'nucleo', 'regional']) || municipio;
-        const rg = getValor(['rg', 'identidade', 'cedula']);
-        const telefone = getValor(['telefone', 'celular', 'whatsapp', 'fone', 'tel', 'contato']);
-
-        return { numeroInscricao: inscricao, nome, cpf, email, cargo, municipio, nre, rg, telefone };
-      }).filter(item => item.nome && item.nome.length >= 2);
-    }
-
-    function exibirPreviaPlanilha(nomeArquivo, candidatos) {
+    function exibirPreviaPlanilha(nomeArquivo, candidatos, colunasExtras = []) {
       const painel = document.getElementById('painelPreviaPlanilha');
       painel.classList.remove('hidden');
       document.getElementById('previaTituloArquivo').innerText = `📄 Arquivo: ${nomeArquivo}`;
-      document.getElementById('previaContagemLinhas').innerText = `${candidatos.length} candidatos identificados para importação.`;
+      document.getElementById('previaContagemLinhas').innerText = `✅ ${candidatos.length} inscrições identificadas (${colunasExtras.length > 0 ? `+ ${colunasExtras.length} coluna(s) complementar(es) preservada(s)` : 'todas as colunas mapeadas'}).`;
 
       const tabela = document.getElementById('tabelaPrevia');
       tabela.innerHTML = `
@@ -2353,22 +2640,28 @@ function doGet(e) {
             <th class="p-2">Inscrição</th>
             <th class="p-2">Nome</th>
             <th class="p-2">CPF</th>
-            <th class="p-2">E-mail</th>
-            <th class="p-2">Cargo / Disciplina</th>
+            <th class="p-2">Componente / Cargo</th>
+            <th class="p-2">NRE</th>
             <th class="p-2">Município</th>
+            <th class="p-2">E-mail</th>
+            <th class="p-2">Telefone</th>
             <th class="p-2">RG</th>
+            ${colunasExtras.map(col => `<th class="p-2 bg-indigo-50/70 text-indigo-900">${col}</th>`).join('')}
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-100">
-          ${candidatos.slice(0, 5).map(c => `
+          ${candidatos.slice(0, 8).map(c => `
             <tr>
               <td class="p-2 font-mono">${c.numeroInscricao}</td>
               <td class="p-2 font-bold">${c.nome}</td>
               <td class="p-2 font-mono">${c.cpf}</td>
-              <td class="p-2">${c.email}</td>
-              <td class="p-2">${c.cargo}</td>
+              <td class="p-2 font-semibold text-indigo-800">${c.cargo}</td>
+              <td class="p-2">${c.nre || '-'}</td>
               <td class="p-2">${c.municipio}</td>
+              <td class="p-2">${c.email}</td>
+              <td class="p-2 font-mono">${c.telefone || '-'}</td>
               <td class="p-2 font-mono">${c.rg || '-'}</td>
+              ${colunasExtras.map(col => `<td class="p-2 bg-indigo-50/20 text-slate-700">${(c.dadosExtras && c.dadosExtras[col]) ? c.dadosExtras[col] : '-'}</td>`).join('')}
             </tr>
           `).join('')}
         </tbody>
@@ -2742,7 +3035,20 @@ function doGet(e) {
         document.getElementById('fichaInscricao').innerText = cand.numeroInscricao || '--';
         document.getElementById('fichaCargoTag').innerText = cand.cargo || 'Docente';
         document.getElementById('fichaNome').innerText = cand.nome || '--';
-        document.getElementById('fichaEmailCpf').innerText = `${cand.email || ''} • CPF: ${cand.cpf || ''} ${cand.rg ? '• RG: ' + cand.rg : ''} • ${cand.municipio || 'Curitiba'}`;
+        document.getElementById('fichaEmailCpf').innerText = `${cand.email || ''} • CPF: ${cand.cpf || ''} ${cand.rg ? '• RG: ' + cand.rg : ''} • ${cand.municipio || 'Curitiba'}${cand.nre && cand.nre !== cand.municipio ? ' (NRE: ' + cand.nre + ')' : ''}`;
+
+        // Renderiza todos os campos complementares trazidos da planilha original
+        const blocoExtras = document.getElementById('fichaDadosExtrasBloco');
+        const conteudoExtras = document.getElementById('fichaDadosExtrasConteudo');
+        if (blocoExtras && conteudoExtras) {
+          const chavesEx = cand.dadosExtras ? Object.keys(cand.dadosExtras).filter(k => cand.dadosExtras[k] !== '') : [];
+          if (chavesEx.length > 0) {
+            conteudoExtras.innerHTML = chavesEx.map(k => `<div><strong class="text-slate-900">${k}:</strong> <span>${cand.dadosExtras[k]}</span></div>`).join('');
+            blocoExtras.classList.remove('hidden');
+          } else {
+            blocoExtras.classList.add('hidden');
+          }
+        }
 
         // Conta @escola oficial para gravação
         const gravadorEmail = (cand.avaliadorDesignado && cand.avaliadorDesignado.emailGravador) || (proc && proc.emailGravadorMeet) || 'avaliadorescolafuturo_01@escola.pr.gov.br';
@@ -3118,9 +3424,11 @@ function doGet(e) {
       }
 
       if (seletorLote) {
-        seletorLote.innerHTML = '<option value="">Selecione o avaliador...</option>';
+        seletorLote.innerHTML = '<option value="TODOS">👥 Todos os Candidatos do Edital</option>';
         listaAvaliadores.forEach(av => {
-          seletorLote.innerHTML += `<option value="${av.emailPessoal}" data-gravador="${av.emailGravador || ''}">${av.nome} (${av.emailGravador || 'Sem gravador'})</option>`;
+          if (av && av.emailPessoal) {
+            seletorLote.innerHTML += `<option value="${av.emailPessoal}" data-gravador="${av.emailGravador || ''}">${av.nome} (${av.emailGravador || 'Sem gravador'})</option>`;
+          }
         });
       }
 
@@ -3323,7 +3631,22 @@ function doGet(e) {
       const dataIso = amanha.toISOString().split('T')[0];
       document.getElementById('loteData').value = dataIso;
       atualizarMeetPadraoLote();
+      atualizarResumoPassoLote();
       modal.classList.remove('hidden');
+    }
+
+    function atualizarResumoPassoLote() {
+      const el = document.getElementById('resumoCalculoLote');
+      if (!el) return;
+      const horaIni = document.getElementById('loteHoraInicio').value || '13:30';
+      const dur = parseInt(document.getElementById('loteDuracaoMinutos').value, 10) || 30;
+      const interv = parseInt(document.getElementById('loteIntervaloMinutos').value, 10) || 0;
+      const passo = dur + interv;
+
+      const [h0, m0] = horaIni.split(':').map(n => parseInt(n, 10) || 0);
+      const fmt = (tot) => `${String(Math.floor((tot % 1440) / 60)).padStart(2, '0')}:${String(tot % 60).padStart(2, '0')}`;
+      const t0 = h0 * 60 + m0;
+      el.innerHTML = `⏱️ Passo entre candidatos: <strong>${passo} min</strong> (${dur} min de entrevista + ${interv} min de intervalo • Ex: <strong>${fmt(t0)}</strong> &rarr; <strong>${fmt(t0 + passo)}</strong> &rarr; <strong>${fmt(t0 + passo * 2)}</strong>)`;
     }
 
     function atualizarMeetPadraoLote() {
@@ -3372,7 +3695,7 @@ function doGet(e) {
           return;
         }
 
-        alert(`Sucesso! ${data.totalAgendados} candidatos foram agendados sequencialmente a partir das ${horaInicio}.`);
+        alert(`Sucesso! ${data.totalAgendados} candidatos foram agendados sequencialmente a cada ${data.passoMinutos || (duracaoMinutos + intervaloMinutos)} minutos (${duracaoMinutos} min de entrevista + ${intervaloMinutos} min de intervalo), iniciando às ${horaInicio}.`);
         document.getElementById('modalAgendarLote').classList.add('hidden');
         await carregarCandidatos(processoAtualId);
       } catch (err) {
@@ -3575,7 +3898,7 @@ function doGet(e) {
         ].join(';') + '\n';
       });
 
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
       link.setAttribute('download', `grade_entrevistas_${processoAtualId || 'processo'}.csv`);
