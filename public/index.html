@@ -37,52 +37,76 @@
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans min-h-screen">
 
-  <!-- Header -->
-  <header class="bg-[#002244] text-white shadow-lg border-b-4 border-[#00843D] no-print relative">
-    <div class="max-w-7xl mx-auto px-6 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-      <div class="flex items-center gap-4">
-        <!-- Brasão Oficial do Governo do Estado do Paraná -->
-        <div class="flex items-center justify-center shrink-0">
-          <svg viewBox="0 0 100 100" class="h-12 w-auto object-contain drop-shadow" style="display:inline-block;">
-  <path d="M50 5 C25 5 15 25 15 45 C15 70 50 95 50 95 C50 95 85 70 85 45 C85 25 75 5 50 5 Z" fill="#002244" stroke="#facc15" stroke-width="3"/>
-  <path d="M50 12 C30 12 22 28 22 45 C22 66 50 87 50 87 C50 87 78 66 78 45 C78 28 70 12 50 12 Z" fill="#00843D"/>
-  <circle cx="50" cy="30" r="10" fill="#facc15"/>
-  <path d="M50 25 L45 42 L48 42 L42 58 L47 58 L38 72 L62 72 L53 58 L58 58 L52 42 L55 42 Z" fill="#ffffff"/>
-  <rect x="48" y="72" width="4" height="10" fill="#facc15"/>
-</svg>
-        </div>
-        <div class="border-l border-blue-400/30 pl-3.5">
-          <div class="flex items-center gap-2">
-            <span class="text-[10px] tracking-widest uppercase font-bold text-amber-300 font-mono">Governo do Estado do Paraná</span>
-            <span class="text-slate-400 text-[10px]">•</span>
-            <span class="text-[10px] text-emerald-300 font-semibold uppercase">DG / NRHS</span>
-          </div>
-          <h1 class="text-base md:text-lg font-bold tracking-tight text-white flex items-center gap-2">
-            Secretaria de Estado da Educação
-            <span class="text-xs bg-[#00843D] text-white px-2 py-0.5 rounded font-semibold hidden sm:inline">SEED/PR</span>
-          </h1>
-          <p class="text-xs text-blue-200">
-            Coordenação de Desenvolvimento Humano • Sistema de Credenciamentos e Bancas
-          </p>
-          <div class="text-[10px] text-amber-200/80 font-mono mt-0.5">
-            Desenvolvimento: <strong class="text-white">Flávia Bortoloti</strong> (DG / NRHS)
-          </div>
+  <!-- ============================================================= -->
+  <!-- CABEÇALHO OFICIAL SEED/PR: BANNER GRÁFICO + BARRA DE SEGURANÇA -->
+  <!-- ============================================================= -->
+  <header class="no-print shadow-lg border-b-4 border-[#00843D] w-full">
+    
+    <!-- 1. Banner Gráfico Institucional enviado pela Coordenação (Oficial SEED/PR) -->
+    <div class="w-full bg-[#00172e] flex justify-center items-center overflow-hidden border-b border-blue-900/60">
+      <img 
+        src="/assets/banner_seed_nrhs.jpg" 
+        alt="Governo do Estado do Paraná • Secretaria de Estado da Educação • Diretoria-Geral | NRHS • Coordenação de Desenvolvimento Humano" 
+        class="w-full h-auto max-h-32 sm:max-h-40 md:max-h-52 object-contain object-center shadow-inner"
+        onerror="this.style.display='none'; document.getElementById('bannerFallbackOficial').classList.remove('hidden');"
+      />
+      <!-- Fallback em caso de bloqueio externo da imagem -->
+      <div id="bannerFallbackOficial" class="hidden w-full py-5 px-6 bg-gradient-to-r from-[#00172e] via-[#00284d] to-[#00172e] text-white flex items-center justify-between">
+        <div>
+          <span class="text-[10px] uppercase tracking-widest text-emerald-400 font-bold">Governo do Estado do Paraná • DG / NRHS</span>
+          <h1 class="text-xl md:text-2xl font-bold tracking-tight">Secretaria de Estado da Educação</h1>
+          <p class="text-xs text-blue-200">Coordenação de Desenvolvimento Humano • Sistema de Credenciamentos e Bancas</p>
         </div>
       </div>
+    </div>
+
+    <!-- 2. Barra Executiva de Controle, Identificação e Trava de Segurança -->
+    <div class="bg-[#002244] text-white px-4 md:px-8 py-2 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
       
-      <div class="flex flex-wrap items-center gap-3 text-xs">
-        <div class="hidden lg:flex items-center gap-2 bg-[#001a33] px-3 py-1.5 rounded-lg border border-blue-900/60 text-slate-300">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>Rede Conectada: <strong class="text-emerald-300 font-mono">@escola.pr.gov.br</strong></span>
+      <!-- Informações Oficiais -->
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-1.5 bg-[#00172e] px-2.5 py-1 rounded border border-blue-900/80">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="text-[11px] text-slate-300 font-medium">Ambiente Integrado: <strong class="text-emerald-300 font-mono">@escola.pr.gov.br</strong></span>
         </div>
+        <span class="hidden sm:inline text-blue-400/40">•</span>
+        <div class="text-[11px] text-slate-300 hidden sm:block">
+          Coordenação de Desenvolvimento Humano • Desenvolvimento: <strong class="text-amber-300">Flávia Bortoloti (DG / NRHS)</strong>
+        </div>
+      </div>
+
+      <!-- Controles de Acesso, Senha e Perfis -->
+      <div class="flex flex-wrap items-center gap-2">
         
-        <div class="flex items-center gap-2 bg-[#001a33] px-3 py-1.5 rounded-lg border border-blue-800/80 shadow-inner">
-          <span class="text-xs text-blue-300 font-semibold">Perfil:</span>
-          <select id="seletorPerfilUsuario" onchange="alternarPerfilUsuario(this.value)" class="bg-[#002f5c] hover:bg-[#003870] text-white text-xs font-semibold rounded px-2.5 py-1 border border-blue-500/60 focus:outline-none focus:ring-2 focus:ring-emerald-400 cursor-pointer transition">
-            <option value="admin">🏛️ Coordenação de Desenvolvimento Humano (DG / NRHS)</option>
+        <!-- Status de Proteção / Cadeado -->
+        <div id="badgeStatusSeguranca" class="flex items-center gap-1.5 bg-amber-950/80 text-amber-300 border border-amber-600/70 px-2.5 py-1 rounded font-semibold text-[11px] shadow-inner">
+          <span id="iconeStatusSeguranca">🔒</span>
+          <span id="textoStatusSeguranca">Acesso Restrito (Visitante / Avaliador)</span>
+        </div>
+
+        <!-- Botão Principal de Segurança: Desbloquear / Bloquear Admin -->
+        <button id="btnAcaoSeguranca" onclick="acaoSegurancaClique()" class="bg-amber-500 hover:bg-amber-400 text-amber-950 font-bold px-3 py-1 rounded shadow-sm transition flex items-center gap-1 text-[11px] cursor-pointer">
+          <span id="iconeBtnSeguranca">🔑</span>
+          <span id="textoBtnAcaoSeguranca">Desbloquear Admin</span>
+        </button>
+
+        <!-- Botão de Backup do Banco (JSON) -->
+        <button id="btnExportarBackup" onclick="exportarBackupBanco()" title="Baixar cópia de segurança completa do banco de dados em JSON" class="hidden bg-[#00172e] hover:bg-blue-900 text-blue-200 border border-blue-800 px-2.5 py-1 rounded transition items-center gap-1 text-[11px]">
+          <span>💾</span>
+          <span>Backup Banco</span>
+        </button>
+
+        <!-- Seletor de Perfil Ativo -->
+        <div class="flex items-center gap-1 bg-[#00172e] px-2.5 py-1 rounded border border-blue-800 shadow-inner">
+          <span class="text-slate-400 font-medium text-[11px]">Perfil:</span>
+          <select id="seletorPerfilUsuario" onchange="alternarPerfilUsuario(this.value)" class="bg-[#00284d] text-white font-semibold rounded px-2 py-0.5 border border-blue-600/60 focus:outline-none focus:ring-1 focus:ring-emerald-400 cursor-pointer text-xs">
+            <option value="visitante">👁 Visitante / Modo Consulta</option>
+            <option value="admin">🏛 Coordenação de Desenvolvimento Humano (Admin)</option>
           </select>
         </div>
+
       </div>
+
     </div>
   </header>
 
@@ -95,7 +119,7 @@
         <h2 class="text-2xl font-bold text-slate-900">Processos e Credenciamentos</h2>
         <p class="text-sm text-slate-500">Selecione ou crie um edital para gerenciar candidatos, etapas, bancas e gravações do Meet.</p>
       </div>
-      <button id="btnNovoProcessoTopo" onclick="document.getElementById('modalNovoProcesso').classList.remove('hidden')" class="aba-admin-only inline-flex items-center gap-2 bg-[#002244] hover:bg-[#003366] text-white font-semibold px-4 py-2.5 rounded-lg shadow-md border border-blue-900 transition">
+      <button id="btnNovoProcessoTopo" onclick="tentarCriarNovoProcesso()" class="aba-admin-only inline-flex items-center gap-2 bg-[#002244] hover:bg-[#003366] text-white font-semibold px-4 py-2.5 rounded-lg shadow-md border border-blue-900 transition">
         ➕ Novo Credenciamento
       </button>
     </div>
@@ -1942,6 +1966,145 @@ function doGet(e) {
       return _originalFetch.apply(window, arguments);
     };
 
+    
+    // =========================================================================
+    // CONTROLE DE ACESSO, SEGURANÇA E AUTENTICAÇÃO DO ADMINISTRADOR (SEED/PR)
+    // =========================================================================
+    const SENHA_MASTER_PADRAO = 'seed@2026';
+
+    function estaAutenticadoAdmin() {
+      return sessionStorage.getItem('SEED_ADMIN_AUTH') === 'true';
+    }
+
+    function abrirModalAuth(mensagemErro = '') {
+      const modal = document.getElementById('modalAutenticacaoAdmin');
+      const input = document.getElementById('inputSenhaAdmin');
+      const msg = document.getElementById('msgErroAuth');
+      if (modal) {
+        modal.classList.remove('hidden');
+        if (input) {
+          input.value = '';
+          setTimeout(() => input.focus(), 100);
+        }
+        if (msg) {
+          if (mensagemErro) {
+            msg.innerText = mensagemErro;
+            msg.classList.remove('hidden');
+          } else {
+            msg.classList.add('hidden');
+          }
+        }
+      }
+    }
+
+    function fecharModalAuth() {
+      const modal = document.getElementById('modalAutenticacaoAdmin');
+      if (modal) modal.classList.add('hidden');
+      // Se não autenticou, volta o seletor para o perfil anterior
+      if (!estaAutenticadoAdmin() && perfilAtivo.tipo === 'admin') {
+        const sel = document.getElementById('seletorPerfilUsuario');
+        if (sel) sel.value = 'visitante';
+        alternarPerfilUsuario('visitante', true);
+      }
+    }
+
+    function confirmarAutenticacaoAdmin() {
+      const input = document.getElementById('inputSenhaAdmin');
+      const msg = document.getElementById('msgErroAuth');
+      const senhaDigitada = (input ? input.value : '').trim();
+
+      if (senhaDigitada === SENHA_MASTER_PADRAO || senhaDigitada === localStorage.getItem('SEED_SENHA_CUSTOM')) {
+        sessionStorage.setItem('SEED_ADMIN_AUTH', 'true');
+        fecharModalAuth();
+        atualizarEstadoSegurancaUI(true);
+        alternarPerfilUsuario('admin', true);
+      } else {
+        if (msg) {
+          msg.innerText = 'Senha incorreta! Digite a senha master da SEED/PR.';
+          msg.classList.remove('hidden');
+        }
+        if (input) input.select();
+      }
+    }
+
+    function bloquearAcessoAdmin() {
+      sessionStorage.removeItem('SEED_ADMIN_AUTH');
+      atualizarEstadoSegurancaUI(false);
+      alternarPerfilUsuario('visitante', true);
+      const sel = document.getElementById('seletorPerfilUsuario');
+      if (sel) sel.value = 'visitante';
+    }
+
+    function acaoSegurancaClique() {
+      if (estaAutenticadoAdmin()) {
+        bloquearAcessoAdmin();
+      } else {
+        abrirModalAuth();
+      }
+    }
+
+    function tentarCriarNovoProcesso() {
+      if (!estaAutenticadoAdmin()) {
+        abrirModalAuth('Apenas administradores autenticados podem cadastrar novos credenciamentos.');
+        return;
+      }
+      document.getElementById('modalNovoProcesso').classList.remove('hidden');
+    }
+
+    function atualizarEstadoSegurancaUI(autenticado) {
+      const badge = document.getElementById('badgeStatusSeguranca');
+      const icone = document.getElementById('iconeStatusSeguranca');
+      const texto = document.getElementById('textoStatusSeguranca');
+      const btn = document.getElementById('btnAcaoSeguranca');
+      const iconeBtn = document.getElementById('iconeBtnSeguranca');
+      const textoBtn = document.getElementById('textoBtnAcaoSeguranca');
+      const btnBackup = document.getElementById('btnExportarBackup');
+
+      if (autenticado) {
+        if (badge) {
+          badge.className = 'flex items-center gap-1.5 bg-emerald-950/80 text-emerald-300 border border-emerald-600/70 px-2.5 py-1 rounded font-semibold text-[11px] shadow-inner';
+        }
+        if (icone) icone.innerText = '🔓';
+        if (texto) texto.innerText = 'Administrador Autenticado (DG / NRHS)';
+
+        if (btn) {
+          btn.className = 'bg-rose-600 hover:bg-rose-700 text-white font-bold px-3 py-1 rounded shadow-sm transition flex items-center gap-1 text-[11px] cursor-pointer';
+        }
+        if (iconeBtn) iconeBtn.innerText = '🔒';
+        if (textoBtn) textoBtn.innerText = 'Bloquear / Sair';
+        if (btnBackup) btnBackup.classList.remove('hidden');
+      } else {
+        if (badge) {
+          badge.className = 'flex items-center gap-1.5 bg-amber-950/80 text-amber-300 border border-amber-600/70 px-2.5 py-1 rounded font-semibold text-[11px] shadow-inner';
+        }
+        if (icone) icone.innerText = '🔒';
+        if (texto) texto.innerText = 'Acesso Restrito (Visitante / Avaliador)';
+
+        if (btn) {
+          btn.className = 'bg-amber-500 hover:bg-amber-400 text-amber-950 font-bold px-3 py-1 rounded shadow-sm transition flex items-center gap-1 text-[11px] cursor-pointer';
+        }
+        if (iconeBtn) iconeBtn.innerText = '🔑';
+        if (textoBtn) textoBtn.innerText = 'Desbloquear Admin';
+        if (btnBackup) btnBackup.classList.add('hidden');
+      }
+    }
+
+    function exportarBackupBanco() {
+      try {
+        const banco = dbLocal || obterBancoLocal();
+        const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(banco, null, 2));
+        const a = document.createElement('a');
+        const hoje = new Date().toISOString().split('T')[0];
+        a.setAttribute('href', dataStr);
+        a.setAttribute('download', `backup_plataforma_credenciamentos_${hoje}.json`);
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      } catch (err) {
+        alert('Erro ao exportar backup: ' + err.message);
+      }
+    }
+
     let processoAtualId = null;
     let processoAtual = null;
     let candidatoAtualId = null;
@@ -3101,8 +3264,20 @@ function doGet(e) {
       }
     }
 
-    async function alternarPerfilUsuario(valor) {
+    async function alternarPerfilUsuario(valor, forcar = false) {
       if (valor === 'admin') {
+        if (!forcar && !estaAutenticadoAdmin()) {
+          abrirModalAuth('Informe a senha master para alternar para o perfil de Administrador.');
+          return;
+        }
+        perfilAtivo = { tipo: 'admin', email: 'desenvolvimento.humano@escola.pr.gov.br', nome: 'Coordenação de Desenvolvimento Humano (DG / NRHS)' };
+        document.getElementById('bannerModoAvaliador').classList.add('hidden');
+        document.querySelectorAll('.aba-admin-only').forEach(el => el.classList.remove('hidden'));
+      } else if (valor === 'visitante') {
+        perfilAtivo = { tipo: 'visitante', email: '', nome: 'Visitante / Consulta Pública' };
+        document.getElementById('bannerModoAvaliador').classList.add('hidden');
+        document.querySelectorAll('.aba-admin-only').forEach(el => el.classList.add('hidden'));
+      } else {
         perfilAtivo = { tipo: 'admin', email: 'desenvolvimento.humano@escola.pr.gov.br', nome: 'Coordenação de Desenvolvimento Humano (DG / NRHS)' };
         document.getElementById('bannerModoAvaliador').classList.add('hidden');
         document.querySelectorAll('.aba-admin-only').forEach(el => el.classList.remove('hidden'));
@@ -3542,6 +3717,12 @@ function doGet(e) {
     }
 
     // Inicialização da Página
+    // Inicializa proteção de segurança institucional
+    const adminInicial = estaAutenticadoAdmin();
+    atualizarEstadoSegurancaUI(adminInicial);
+    if (!adminInicial) {
+      document.querySelectorAll('.aba-admin-only').forEach(el => el.classList.add('hidden'));
+    }
     carregarProcessos();
     carregarPoolGravadores();
     carregarTodosPerfisAvaliadores();
@@ -3987,5 +4168,56 @@ function doGet(e) {
     }
 
 </script>
+
+  <!-- Modal de Autenticação Master de Administrador -->
+  <div id="modalAutenticacaoAdmin" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 text-slate-800 border border-slate-200">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">🏛</span>
+          <div>
+            <h3 class="text-base font-bold text-[#002244]">Acesso do Administrador</h3>
+            <p class="text-xs text-slate-500">Coordenação de Desenvolvimento Humano (DG / NRHS)</p>
+          </div>
+        </div>
+        <button onclick="fecharModalAuth()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold leading-none">&times;</button>
+      </div>
+
+      <div class="space-y-4 text-xs">
+        <div class="bg-amber-50 border border-amber-200 text-amber-900 p-3 rounded-lg flex items-start gap-2.5">
+          <span class="text-lg">🔒</span>
+          <p class="leading-relaxed">
+            As operações de criar editais, excluir registros, alterar etapas, distribuir bancas e lançar notas oficiais são exclusivas dos administradores da SEED/PR.
+          </p>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Senha Master de Acesso:</label>
+          <input 
+            type="password" 
+            id="inputSenhaAdmin" 
+            placeholder="Digite a senha institucional..." 
+            onkeydown="if(event.key === 'Enter') confirmarAutenticacaoAdmin()"
+            class="w-full border border-slate-300 rounded-lg p-2.5 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#002244] text-sm font-mono tracking-widest"
+          />
+          <p id="msgErroAuth" class="text-xs text-red-600 font-semibold mt-1 hidden"></p>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 p-2.5 rounded-lg text-[11px] text-slate-600 flex items-center justify-between">
+          <span>💡 <strong>Senha padrão inicial:</strong> <code class="bg-slate-200 text-slate-800 px-1.5 py-0.5 rounded font-mono font-bold">seed@2026</code></span>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="fecharModalAuth()" class="px-3.5 py-2 rounded-lg border border-slate-300 hover:bg-slate-100 font-semibold text-slate-700">
+            Cancelar
+          </button>
+          <button type="button" onclick="confirmarAutenticacaoAdmin()" class="px-4 py-2 rounded-lg bg-[#002244] hover:bg-[#003366] text-white font-bold shadow transition">
+            🔓 Desbloquear Painel
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>

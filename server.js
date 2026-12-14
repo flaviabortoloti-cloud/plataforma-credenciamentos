@@ -420,6 +420,28 @@ const server = http.createServer(async (req, res) => {
     return res.end(JSON.stringify(POOL_EMAILS_GRAVADORES));
   }
 
+  // API: Autenticação de Administrador
+  if (pathname === '/api/auth/login' && req.method === 'POST') {
+    const dados = await parseBody(req);
+    const senhaCorreta = process.env.ADMIN_SENHA || 'seed@2026';
+    if (dados.senha === senhaCorreta) {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ sucesso: true, token: 'seed_admin_autorizado' }));
+    } else {
+      res.writeHead(401, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ sucesso: false, erro: 'Senha incorreta' }));
+    }
+  }
+
+  // API: Exportar Backup Completo do Banco
+  if (pathname === '/api/backup/exportar' && req.method === 'GET') {
+    res.writeHead(200, {
+      'Content-Type': 'application/json',
+      'Content-Disposition': 'attachment; filename="dados_plataforma_backup.json"'
+    });
+    return res.end(JSON.stringify(db, null, 2));
+  }
+
   // API: Listar Processos
   if (pathname === '/api/processos' && req.method === 'GET') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
